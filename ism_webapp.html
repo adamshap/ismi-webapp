@@ -109,8 +109,9 @@
         .download-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
         .chart-share-status { margin-top: 4px; font-size: 13px; color: var(--muted); }
         .chart-share-status:empty { display: none; }
-        footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.7; }
-        footer strong { font-weight: 500; color: var(--ink); }
+        footer { max-width: 1144px; margin: 60px auto 0; padding: 18px 0 24px; border-top: 1px solid #e4e9eb; font-size: 13px; color: #71828b; line-height: 1.5; display: flex; gap: 24px; justify-content: space-between; }
+        footer > a { color: inherit; white-space: nowrap; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+        footer p { margin: 0; max-width: 690px; }
         .mobile-toggle { display: none; }
         @media (max-width: 768px) {
             .container { padding: 20px 16px 16px; }
@@ -145,7 +146,10 @@
             .chart-share-actions { gap: 2px 16px; justify-content: flex-start; }
             #save-chart-image-btn { display: none; }
             .share-chart-btn-prominent, .download-btn { min-height: 44px; }
-            footer { margin-top: 24px; }
+        }
+        @media (max-width: 640px) {
+            footer { width: auto; margin: 42px 0 0; padding: 15px 0 20px; display: block; }
+            footer p { margin-top: 6px; font-size: 12px; }
         }
         @media (max-width: 360px) {
             .container { padding-left: 12px; padding-right: 12px; }
@@ -363,7 +367,8 @@
         </div>
 
         <footer>
-            Lansing and Shapiro (2026) · Data source: Bureau of Economic Analysis · Updated monthly
+            <a href="https://adam-hale-shapiro.com/">Adam Hale Shapiro</a>
+            <p>This dashboard does not represent the views of the Federal Reserve Bank of San Francisco or the Federal Reserve System.</p>
         </footer>
     </div>
 
