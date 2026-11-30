@@ -51,7 +51,7 @@
         .data-update[hidden] { display: none; }
         .description { font-size: 15px; line-height: 1.6; color: var(--muted); margin: 14px 0 18px; max-width: 96ch; }
         .charts { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
-        .stats-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--wash); border-radius: 8px; padding: 15px 0; }
+        .stats-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: transparent; border-radius: 0; padding: 15px 0; }
         .stat-box { padding: 0 22px; display: grid; grid-template-rows: 1fr auto; gap: 5px; }
         .stat-box + .stat-box { border-left: 1px solid var(--line); }
         .stat-label { font-size: 13px; line-height: 1.35; color: var(--muted); }
@@ -61,9 +61,9 @@
         .controls-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
         .control-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
         .control-group label { font-size: 13px; color: var(--muted); }
-        select { width: 100%; min-height: 40px; padding: 8px 10px; background: white; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); font-size: 14px; }
-        select:hover { border-color: #a9bed0; }
-        .advanced-toggle, .mobile-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 8px 12px; background: var(--wash); border: 1px solid var(--line); border-radius: 5px; color: var(--ink); font-size: 14px; }
+        select { width: 100%; min-height: 40px; padding: 8px 10px; background: var(--wash); border: 1px solid transparent; border-radius: 8px; color: var(--ink); font-size: 14px; }
+        select:hover { background: #eef3f7; }
+        .advanced-toggle, .mobile-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 8px 12px; background: var(--wash); border: 1px solid transparent; border-radius: 8px; color: var(--ink); font-size: 14px; }
         .advanced-toggle { width: 100%; }
         .caret { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin: -4px 2px 0 0; }
         .advanced-toggle.open .caret, .controls-section:not(.collapsed) .mobile-toggle .caret { transform: rotate(225deg); margin-top: 3px; }
@@ -86,11 +86,11 @@
         .custom-date-range summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
         .custom-date-range[open] { width: 100%; margin: 0; }
         .preset-chips { display: flex; gap: 3px; }
-        .preset-chips button { min-width: 44px; min-height: 36px; padding: 6px 12px; background: white; border: 0; border-radius: 5px; color: var(--muted); font-size: 13px; }
+        .preset-chips button { min-width: 44px; min-height: 36px; padding: 6px 12px; background: white; border: 0; border-radius: 22px; color: var(--muted); font-size: 13px; }
         .preset-chips button.active { background: #eaf1f8; color: var(--blue); font-weight: 600; }
         .preset-chips button:hover { background: var(--wash); }
-        .chart-type-toggle { display: flex; align-self: start; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
-        .chart-type-toggle button { min-height: 36px; padding: 6px 18px; border: 0; background: white; color: var(--muted); font-size: 13px; }
+        .chart-type-toggle { display: flex; align-self: start; border: 1px solid transparent; border-radius: 0; gap: 3px; }
+        .chart-type-toggle button { min-height: 36px; padding: 6px 18px; border: 0; border-radius: 18px; background: white; color: var(--muted); font-size: 13px; }
         .chart-type-toggle button.active { color: var(--blue); background: #eaf1f8; font-weight: 600; }
         .chart-type-toggle button:disabled { color: #aab4be; cursor: not-allowed; }
         .date-sliders { width: 100%; margin-top: 6px; }
@@ -159,7 +159,7 @@
         .header-copy { min-width: 0; }
         .data-downloads { display: flex; gap: 8px; flex-wrap: wrap; max-width: 310px; }
         .download-caption { flex-basis: 100%; font-size: 12px; color: var(--muted); margin-bottom: 1px; }
-        .desktop-data-slot .download-btn { min-height: 40px; padding: 8px 12px; border: 1px solid var(--blue); border-radius: 5px; font-size: 13px; font-weight: 500; background: white; color: var(--blue); white-space: nowrap; }
+        .desktop-data-slot .download-btn { min-height: 40px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 500; background: var(--wash); color: var(--blue); white-space: nowrap; }
         .desktop-data-slot .download-btn:first-of-type { background: var(--blue); color: white; }
         .mobile-data-slot { display: contents; }
         @media (max-width: 768px) {
