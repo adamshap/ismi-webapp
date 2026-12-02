@@ -1191,8 +1191,8 @@
             options.plugins.tooltip.enabled = false;
             for (const scale of Object.values(options.scales)) {
                 if (!scale) continue;
-                scale.ticks = { ...scale.ticks, font: { size: 14 } };
-                if (scale.title) scale.title.font = { size: 16 };
+                scale.ticks = { ...scale.ticks, font: { size: 18 } };
+                if (scale.title) scale.title.font = { size: 20 };
             }
             return new Chart(canvas, {
                 type: liveChart.config.type, data, options
