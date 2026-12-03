@@ -8,7 +8,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILES = ['ism_data.csv', 'ismi_data.xlsx', 'data-update.json']
-PUBLIC_FILES = ['ism_webapp.html', 'ism_data.csv', 'ismi_data.xlsx', 'data-update.json', 'analytics-preferences.html', 'preview.png']
+PUBLIC_FILES = ['googleccef145d9de8210f.html', 'ism_webapp.html', 'ism_data.csv', 'ismi_data.xlsx', 'data-update.json', 'analytics-preferences.html', 'preview.png']
 HTML_FILE = 'ism_webapp.html'
 
 def package_site(root: Path, output: Path):
