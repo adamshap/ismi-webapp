@@ -100,6 +100,7 @@ jobs:
     needs: calculate
     if: needs.calculate.outputs.data_changed == 'true' && (github.event_name == 'schedule' || inputs.mode != 'validate')
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write

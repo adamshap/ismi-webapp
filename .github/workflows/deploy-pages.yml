@@ -9,12 +9,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_final.outputs.page_url }}
+    outputs:
+      artifact_id: ${{ steps.site.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,8 +43,51 @@ jobs:
       - name: Verify new uploads and benchmark revisions refresh the image
         run: python automation/preview/test_uploads.py _site
       - uses: actions/upload-pages-artifact@v5
+        id: site
         with:
           path: _site
+      - name: Save preview and upload-test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-sharing-preview
+          path: |
+            _site/preview.png
+            _site/preview-release.json
+            preview-upload-test-results.json
+          retention-days: 30
+          if-no-files-found: warn
+
+  deploy:
+    needs: build
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_final.outputs.page_url }}
+    steps:
+      - name: Wait for the uploaded site to be available
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          # Give Pages the same propagation interval that recovered earlier deployments.
+          sleep 15
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" |
+                jq -e --arg id "$ARTIFACT_ID" 'any(.artifacts[]; (.id | tostring) == $id and .expired == false and .size_in_bytes > 0)' >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Uploaded Pages artifact $ARTIFACT_ID did not appear in the run artifact list."
+          exit 1
       - name: Publish
         id: deployment
         continue-on-error: true
@@ -65,14 +107,3 @@ jobs:
         id: deployment_final
         if: steps.deployment_retry.outcome == 'failure'
         uses: actions/deploy-pages@v5
-      - name: Save preview and upload-test evidence
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-sharing-preview
-          path: |
-            _site/preview.png
-            _site/preview-release.json
-            preview-upload-test-results.json
-          retention-days: 30
-          if-no-files-found: warn
