@@ -1,0 +1,90 @@
+"""Check the BLS CPI calendar without downloading the component histories."""
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import re
+import urllib.request
+from zoneinfo import ZoneInfo
+
+CALENDAR = 'https://www.bls.gov/schedule/news_release/bls.ics'
+MIRROR = 'https://blsmon1.bls.gov/schedule/news_release/bls.ics'
+EASTERN = ZoneInfo('America/New_York')
+API = 'https://api.bls.gov/publicAPI/v2/timeseries/data/'
+
+
+def fetch(url, payload=None):
+    request = urllib.request.Request(
+        url, data=None if payload is None else json.dumps(payload).encode('utf8'),
+        headers={'User-Agent': 'Mozilla/5.0 (ISMI dashboard; public BLS data)',
+                 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read()
+
+
+def parse_releases(text):
+    releases = []
+    for event in re.findall(r'BEGIN:VEVENT\s+(.*?)END:VEVENT', text, flags=re.S):
+        if not re.search(r'^SUMMARY:Consumer Price Index\s*$', event, re.M) or 'STATUS:CANCELLED' in event:
+            continue
+        start = re.search(r'^DTSTART([^:\r\n]*):(\d{8}T\d{6})(Z?)\s*$', event, re.M)
+        if not start:
+            raise ValueError('BLS CPI event lacks a usable timestamp')
+        when = datetime.strptime(start[2], '%Y%m%dT%H%M%S')
+        if start[3]:
+            when = when.replace(tzinfo=timezone.utc).astimezone(EASTERN)
+        else:
+            if start[1] not in (';TZID=US-Eastern', ';TZID=America/New_York'):
+                raise ValueError(f'Unrecognized BLS calendar timezone {start[1]}')
+            when = when.replace(tzinfo=EASTERN)
+        reference = (when.replace(day=1) - timedelta(days=1)).strftime('%Y-%m')
+        releases.append((reference, when.astimezone(timezone.utc)))
+    if not releases:
+        raise ValueError('BLS calendar contains no CPI releases')
+    return sorted(set(releases), key=lambda row: row[1])
+
+
+def published_month():
+    raw = json.loads(fetch(API + 'CUUR0000SA0'))
+    if raw['status'] != 'REQUEST_SUCCEEDED':
+        raise ValueError('BLS did not confirm the latest CPI publication')
+    return max(row['year'] + '-' + row['period'][1:]
+               for row in raw['Results']['series'][0]['data']
+               if re.fullmatch(r'M(0[1-9]|1[0-2])', row['period'])
+               and re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', row['value']) and float(row['value']) > 0)
+
+
+def check(latest, now, releases, probe=published_month):
+    due = max((row for row in releases if row[1] + timedelta(minutes=1) <= now), default=None)
+    if due and due[0] > latest and any(when > now for _, when in releases):
+        return due
+    # Confirm the actual reference month with the official series if the
+    # calendar rolled over, is unavailable, or the final listed release is due.
+    if not any(when > now for _, when in releases):
+        month = probe()
+        if month > latest:
+            return month, due[1] if due and due[0] == month else None
+    return None
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    latest = json.loads((root / 'cpi-ismi.json').read_bytes())['data_through']
+    releases = []
+    for url in (CALENDAR, MIRROR):
+        try:
+            releases = parse_releases(fetch(url).decode('utf-8-sig'))
+            break
+        except (OSError, ValueError) as error:
+            print(f'CPI calendar unavailable at {url}: {error}')
+    result = check(latest, datetime.now(timezone.utc), releases)
+    month, when = result or ('', None)
+    release_utc = when.isoformat() if when else ''
+    print(f'CPI data through {latest}. ' + (f'Update due for {month}.' if month else 'No update due.'))
+    if output := os.environ.get('GITHUB_OUTPUT'):
+        with open(output, 'a', encoding='utf8') as file:
+            file.write(f'expected_month={month}\nrelease_utc={release_utc}\n')
+
+
+if __name__ == '__main__':
+    main()

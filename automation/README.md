@@ -82,3 +82,20 @@ The generated release metadata is also public at `preview-release.json`. Images
 update automatically on the hosting side; LinkedIn controls its own cache and
 may keep old images on existing posts. Its Post Inspector can refresh a URL for
 future shares without posting anything.
+
+## CPI ISMI
+
+`automation/cpi_basket.json` defines the fixed, non-overlapping CPI-U basket
+with 114 headline and 54 core categories. It records the BLS price series'
+seasonal treatment and historical December relative importance weights. The
+updater checks new December weights against the selected parents, price-updates
+them to the preceding month, and requires 99% basket coverage. The rolling
+models use published seasonally adjusted prices where selected and calendar
+month controls otherwise.
+
+`update-cpi-ismi.yml` checks the BLS calendar independently of BEA and retries
+throughout the day until it can publish both baseline CPI readings. If the
+calendar is unavailable or has rolled over, it checks the published headline
+CPI series directly. The updater preserves the existing versioned Pages data
+if an input is missing or fails validation. To recalculate a month without
+publishing, dispatch the workflow with the reference month in `validate_month`.

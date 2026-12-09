@@ -40,6 +40,8 @@ jobs:
         run: |
           node --test automation/preview/preview.test.mjs
           node automation/preview/render.mjs --site _site
+      - name: Test headline and core CPI charts on desktop and mobile
+        run: node automation/preview/check-cpi.mjs _site
       - name: Verify new uploads and benchmark revisions refresh the image
         run: python automation/preview/test_uploads.py _site
       - uses: actions/upload-pages-artifact@v5

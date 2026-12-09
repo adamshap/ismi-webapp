@@ -47,6 +47,7 @@ let sharingChart = false;
 let allData = ${ismi ? '[]' : '{}'};
 let timeseriesStartIdx = 0, timeseriesEndIdx = 0;
 function getSheetData() {return allData.Baseline || [];}
+function latestChartMonth() {return allData.length - 1;}
 function updateCharts() {
     if (!${ismi}) {
         if (!document.getElementById('startDateInput').value) document.getElementById('startDateInput').value = allData.Baseline[0].date.slice(0, 7);

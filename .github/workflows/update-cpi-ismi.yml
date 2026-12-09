@@ -1,0 +1,75 @@
+name: Update CPI ISMI from BLS
+on:
+  schedule:
+    - cron: '31,41,51 8 * * *'
+      timezone: America/New_York
+    - cron: '1,11,21 9 * * *'
+      timezone: America/New_York
+    - cron: '31 0-7,9-23 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      validate_month:
+        description: Recalculate this reference month for validation without publishing (YYYY-MM)
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cpi-ismi-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.calculate.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: automation/requirements.txt
+      - name: Check the BLS release calendar
+        id: calendar
+        if: inputs.validate_month == ''
+        run: python automation/cpi_calendar.py
+      - name: Install CPI calculation dependencies
+        if: steps.calendar.outputs.expected_month != '' || inputs.validate_month != ''
+        run: python -m pip install -r automation/requirements.txt
+      - name: Calculate headline and core CPI ISMI
+        id: calculate
+        if: steps.calendar.outputs.expected_month != '' || inputs.validate_month != ''
+        env:
+          CPI_MONTH: ${{ steps.calendar.outputs.expected_month }}
+          RELEASE_UTC: ${{ steps.calendar.outputs.release_utc }}
+          VALIDATE_MONTH: ${{ inputs.validate_month }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+        run: |
+          if [ -n "$VALIDATE_MONTH" ]; then
+            python automation/cpi_ismi.py --month "$VALIDATE_MONTH" --validate
+          else
+            python automation/cpi_ismi.py --month "$CPI_MONTH" --release-utc "$RELEASE_UTC"
+          fi
+      - name: Commit validated CPI release
+        if: steps.calculate.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add cpi-ismi.json automation/cpi_basket.json
+          git commit -m "Update CPI ISMI from BLS through ${{ steps.calendar.outputs.expected_month }}"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

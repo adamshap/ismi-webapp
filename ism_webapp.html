@@ -218,7 +218,7 @@
         </header>
 
         <div class="description" id="description">
-            ISMI tracks the balance of persistent positive and negative inflation shocks across PCE categories.
+            ISMI tracks persistent positive and negative inflation shocks across PCE or CPI categories.
         </div>
 
         <div class="main-content">
@@ -259,12 +259,18 @@
                                         <div class="control-group" id="inflation-series-group">
                             <label for="inflation-series-select">Inflation Series</label>
                             <select id="inflation-series-select">
-                                <option value="" selected>Headline</option>
-                                <option value="_c">Core</option>
-                                <option value="_g">Goods</option>
-                                <option value="_s">Non-Housing Services</option>
-                                <option value="_h">Housing</option>
-                                <option value="_cg">Core Goods</option>
+                                <optgroup label="PCE">
+                                    <option value="" selected>Headline PCE</option>
+                                    <option value="_c">Core PCE</option>
+                                    <option value="_g">Goods</option>
+                                    <option value="_s">Non-Housing Services</option>
+                                    <option value="_h">Housing</option>
+                                    <option value="_cg">Core Goods</option>
+                                </optgroup>
+                                <optgroup label="CPI">
+                                    <option value="_cpi">Headline CPI</option>
+                                    <option value="_cpic">Core CPI</option>
+                                </optgroup>
                             </select>
                         </div>
                 <div class="control-group advanced-button-group"><button id="advanced-toggle" class="advanced-toggle" aria-expanded="false" aria-controls="advanced-content">
@@ -321,12 +327,18 @@
                             <div class="control-group">
                                 <label for="compare-series-select">Second Series to Compare</label>
                                 <select id="compare-series-select">
-                                    <option value="">Headline</option>
-                                    <option value="_c">Core</option>
-                                    <option value="_g">Goods</option>
-                                    <option value="_s">Non-Housing Services</option>
-                                    <option value="_h">Housing</option>
-                                    <option value="_cg">Core Goods</option>
+                                    <optgroup label="PCE">
+                                        <option value="">Headline PCE</option>
+                                        <option value="_c">Core PCE</option>
+                                        <option value="_g">Goods</option>
+                                        <option value="_s">Non-Housing Services</option>
+                                        <option value="_h">Housing</option>
+                                        <option value="_cg">Core Goods</option>
+                                    </optgroup>
+                                    <optgroup label="CPI">
+                                        <option value="_cpi">Headline CPI</option>
+                                        <option value="_cpic">Core CPI</option>
+                                    </optgroup>
                                 </select>
                             </div>
                         </div>
@@ -391,6 +403,11 @@
             <p id="chart-share-status" class="chart-share-status" role="status"></p>
         </div>
 
+                <details class="description">
+                    <summary>How CPI ISMI is calculated</summary>
+                    <p>CPI ISMI uses 114 headline and 54 core CPI-U categories. The default model subtracts the spending share with three consecutive negative inflation shocks from the share with three positive shocks. Each category uses a 10-year rolling model. CPI readings need at least 99% of the basket by weight.</p>
+                    <p><a href="https://www.bls.gov/cpi/tables/relative-importance/">BLS CPI-U weights</a> · <a href="https://www.bls.gov/schedule/news_release/cpi.htm">CPI release schedule</a></p>
+                </details>
             </main>
         </div>
 
@@ -405,7 +422,10 @@
         // Every deployment publishes data under content-versioned URLs. Only the
         // small manifest is polled; CSVs are fetched again when the release changes.
         const RELEASE_FILES = ['ism_data.csv', 'ismi_data.xlsx', 'data-update.json'];
+        const CPI_FILE = 'cpi-ismi.json';
         let activeDataRelease = null;
+        let cpiSnapshot = null;
+        let pceThrough = '';
         let refreshInProgress = false;
         let lastDataCheck = 0;
         let lastLoadedCsvText = '';
@@ -419,6 +439,7 @@
             for (const name of RELEASE_FILES) {
                 if (release.files[name] !== `data/${release.version}/${name}`) throw new Error('Incomplete data release.');
             }
+            if (release.files[CPI_FILE] && release.files[CPI_FILE] !== `data/${release.version}/${CPI_FILE}`) throw new Error('Invalid CPI snapshot.');
             return release;
         }
 
@@ -524,8 +545,12 @@
                 const release = await readPublishedDataRelease();
                 if (release && activeDataRelease && Date.parse(release.published_at) < Date.parse(activeDataRelease.published_at)) { setRefreshWarning(); return; }
                 if (release && activeDataRelease?.version === release.version) { setRefreshWarning(); return; }
-                const text = await fetchDataText('ism_data.csv', release);
-                if (!initial && text === lastLoadedCsvText) {
+                const [text, cpiText] = await Promise.all([
+                    fetchDataText('ism_data.csv', release),
+                    release?.files[CPI_FILE] ? fetchDataText(CPI_FILE, release) : '',
+                ]);
+                const snapshotKey = text + '\n' + cpiText;
+                if (!initial && snapshotKey === lastLoadedCsvText) {
                     activeDataRelease = release;
                     await updateDataStatus();
                     setRefreshWarning();
@@ -539,6 +564,21 @@
                     return Object.fromEntries(headers.map((header, i) => [header, values[i]]));
                 });
                 if (!candidate.length || candidate.some((row, i) => !/^\d{4}-\d{2}$/.test(row.date) || (i && row.date <= candidate[i - 1].date))) throw new Error('Invalid monthly data.');
+                const nextPceThrough = candidate.at(-1).date;
+                if (pceThrough && nextPceThrough < pceThrough) throw new Error('An older PCE release was returned.');
+                const nextCpi = cpiText ? JSON.parse(cpiText) : cpiSnapshot;
+                if (nextCpi) {
+                    const rows = nextCpi.rows;
+                    if (!Array.isArray(rows) || rows.at(-1)?.date !== nextCpi.data_through ||
+                        rows.some((row, i) => !/^\d{4}-\d{2}$/.test(row.date) || (i && row.date <= rows[i - 1].date)) ||
+                        !['headline', 'core'].every(group => Number.isFinite(rows.at(-1)[`ismi_fine_${group}_ar1_k3`]))) {
+                        throw new Error('Invalid CPI ISMI data.');
+                    }
+                    if (cpiSnapshot && nextCpi.data_through < cpiSnapshot.data_through) throw new Error('An older CPI release was returned.');
+                    const combined = new Map(candidate.map(row => [row.date, row]));
+                    for (const row of rows) combined.set(row.date, {...combined.get(row.date), ...row});
+                    candidate.splice(0, candidate.length, ...Array.from(combined.values()).sort((a, b) => a.date.localeCompare(b.date)));
+                }
                 if (!initial && candidate.at(-1).date < allData.at(-1).date) throw new Error('An older release was returned.');
                 const confirmation = release ? await readPublishedDataRelease() : null;
                 if (release && confirmation?.version !== release.version) throw new Error('The release changed while loading.');
@@ -546,16 +586,18 @@
 
                 const oldStart = allData[timeseriesStartIdx]?.date;
                 const oldEnd = allData[timeseriesEndIdx]?.date;
-                const wasAtLatest = initial || timeseriesEndIdx === allData.length - 1;
+                const wasAtLatest = initial || timeseriesEndIdx === latestChartMonth();
                 const presetText = document.querySelector('.preset-chips button.active')?.textContent.trim();
                 const preset = initial ? 5 : presetText === 'All' ? 'all' : /^\d+Y$/.test(presetText || '') ? Number(presetText.slice(0, -1)) : null;
                 activeDataRelease = release;
                 allData = candidate;
-                lastLoadedCsvText = text;
+                cpiSnapshot = nextCpi;
+                pceThrough = nextPceThrough;
+                lastLoadedCsvText = snapshotKey;
                 const maxIdx = allData.length - 1;
                 const nearest = date => { const idx = allData.findIndex(row => row.date >= date); return idx < 0 ? maxIdx : idx; };
                 timeseriesStartIdx = initial ? Math.max(0, maxIdx - 59) : nearest(oldStart);
-                timeseriesEndIdx = wasAtLatest ? maxIdx : nearest(oldEnd);
+                timeseriesEndIdx = wasAtLatest ? latestChartMonth() : nearest(oldEnd);
                 document.getElementById('timeseries-start-slider').max = maxIdx;
                 document.getElementById('timeseries-end-slider').max = maxIdx;
                 document.getElementById('timeseries-start-slider').value = timeseriesStartIdx;
@@ -585,24 +627,36 @@
         async function updateDataStatus() {
             const updated = document.getElementById('lastUpdated');
             updated.hidden = true;
-            const latest = allData[allData.length - 1].date;
+            const isCpi = ['_cpi', '_cpic'].includes(document.getElementById('inflation-series-select').value);
+            const latest = isCpi ? cpiSnapshot?.data_through : (pceThrough || allData.at(-1).date);
+            if (!latest) return;
             const month = new Date(`${latest}-01T12:00:00Z`).toLocaleDateString('en-US', {
                 month: 'long', year: 'numeric', timeZone: 'UTC'
             });
             document.getElementById('dataThrough').textContent = `Data through ${month}`;
             document.getElementById('dataUpdate').hidden = false;
             try {
-                const response = await fetch(dataFileUrl('data-update.json'), { cache: 'no-store' });
-                if (!response.ok) return;
-                const metadata = await response.json();
+                let releaseDate = null;
+                if (isCpi) {
+                    const release = new Date(cpiSnapshot.release_utc || '');
+                    if (!Number.isNaN(release.getTime())) {
+                        releaseDate = release.toISOString().slice(0, 10);
+                    }
+                } else {
+                    const response = await fetch(dataFileUrl('data-update.json'), { cache: 'no-store' });
+                    if (!response.ok) return;
+                    const metadata = await response.json();
+                    if (metadata.data_through === latest) releaseDate = metadata.bea_release_date;
+                }
+                if ((['_cpi', '_cpic'].includes(document.getElementById('inflation-series-select').value)) !== isCpi) return;
                 // Only show a release date when the metadata matches the loaded CSV.
-                if (metadata.data_through !== latest || !/^\d{4}-\d{2}-\d{2}$/.test(metadata.bea_release_date)) return;
-                const date = new Date(`${metadata.bea_release_date}T12:00:00Z`);
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(releaseDate)) return;
+                const date = new Date(`${releaseDate}T12:00:00Z`);
                 if (Number.isNaN(date.getTime())) return;
                 updated.textContent = `Last updated ${date.toLocaleDateString('en-US', {
                     month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC'
                 })}`;
-                updated.dateTime = metadata.bea_release_date;
+                updated.dateTime = releaseDate;
                 updated.hidden = false;
             } catch (error) {
                 console.warn('Release date is unavailable; data coverage is shown from the CSV.');
@@ -616,6 +670,8 @@
         }
 
         const seriesMap = {
+            '_cpi': 'fine_headline',
+            '_cpic': 'fine_core',
             '': 'headline',
             '_c': 'core',
             '_g': 'goods',
@@ -624,6 +680,8 @@
             '_cg': 'coregoods'
         };
         const seriesLabels = {
+            '_cpi': 'Headline CPI',
+            '_cpic': 'Core CPI',
             '': 'Headline',
             '_c': 'Core',
             '_g': 'Goods',
@@ -639,6 +697,8 @@
             const seriesName = seriesMap[inflationSeries];
             return {
                 ar, k, inflationSeries, seriesName,
+                annualCol: inflationSeries === '_cpi' ? 'cpi_yoy_headline' :
+                    inflationSeries === '_cpic' ? 'cpi_yoy_core' : 'pce_yoy',
                 posCol: `ismi_${seriesName}_positive_ar${ar}_k${k}`,
                 negCol: `ismi_${seriesName}_negative_ar${ar}_k${k}`,
                 diffCol: `ismi_${seriesName}_ar${ar}_k${k}`
@@ -649,6 +709,19 @@
             if (allData.length === 0) return;
             updateTimeSeriesChart();
             updateStats();
+            const fullDownload = document.getElementById('download-full-btn-sidebar');
+            const isCpi = ['_cpi', '_cpic'].includes(getCurrentColumns().inflationSeries);
+            fullDownload.textContent = isCpi ? 'All CPI data (CSV)' : 'All data (Excel)';
+        }
+
+        function latestChartMonth() {
+            const selected = document.getElementById('inflation-series-select').value;
+            const other = document.getElementById('compare-series-toggle').checked ?
+                document.getElementById('compare-series-select').value : selected;
+            const endpoint = key => ['_cpi', '_cpic'].includes(key) ? cpiSnapshot?.data_through : pceThrough;
+            const through = [endpoint(selected), endpoint(other)].filter(Boolean).sort().at(-1);
+            const index = allData.findLastIndex(row => row.date === through);
+            return index < 0 ? allData.length - 1 : index;
         }
 
         // updateMode:
@@ -656,7 +729,10 @@
         //   'none'    → snap (used for date-range changes, where point count differs and tweening looks off)
         function updateTimeSeriesChart(updateMode) {
             if (allData.length === 0) return;
-            const { ar, k, inflationSeries, posCol, negCol, diffCol } = getCurrentColumns();
+            const { ar, k, inflationSeries, posCol, negCol, diffCol, annualCol } = getCurrentColumns();
+            const annualLabel = annualCol === 'pce_yoy' ? 'PCE Inflation' :
+                annualCol === 'cpi_yoy_core' ? 'Core CPI Inflation' : 'CPI Inflation';
+            document.querySelector('label[for="show-pce"]').textContent = `Show YoY ${annualLabel}`;
             const series = document.getElementById('series-select').value;
             const showPCE = document.getElementById('show-pce').checked;
             const compareSeriesToggle = document.getElementById('compare-series-toggle').checked;
@@ -689,7 +765,7 @@
             const ismi = timeseriesData.map(d => parseFloat(d[diffCol]));
             const ismiPos = timeseriesData.map(d => parseFloat(d[posCol]));
             const ismiNeg = timeseriesData.map(d => parseFloat(d[negCol]));
-            const pce = timeseriesData.map(d => parseFloat(d['pce_yoy']));
+            const pce = timeseriesData.map(d => parseFloat(d[annualCol]));
 
             if (compareDiffCol) {
                 compareIsmi = timeseriesData.map(d => parseFloat(d[compareDiffCol]));
@@ -774,7 +850,7 @@
 
             if (showPCE) {
                 datasets.push({
-                    label: 'YoY PCE Inflation',
+                    label: `YoY ${annualLabel}`,
                     data: dates.map((date, i) => ({ x: date, y: pce[i] })),
                     borderColor: COLOR_PCE,
                     backgroundColor: COLOR_PCE,
@@ -861,7 +937,7 @@
                 if (showPCE) {
                     datasets.push({
                         type: 'line',
-                        label: 'YoY PCE Inflation',
+                        label: `YoY ${annualLabel}`,
                         data: dates.map((date, i) => ({ x: date, y: pce[i] })),
                         borderColor: COLOR_PCE,
                         backgroundColor: COLOR_PCE,
@@ -962,7 +1038,7 @@
                             position: 'right',
                             title: {
                                 display: true,
-                                text: 'YoY PCE Inflation (%)',
+                                text: `YoY ${annualLabel} (%)`,
                                 font: { size: 12 }
                             },
                             ticks: {
@@ -1052,25 +1128,41 @@
             updateDateDisplays();
             syncChartTypeAvailability();
             updateCharts();
+            updateDataStatus();
             setDateRange(5);
         }
 
         // Event listeners for controls
         document.getElementById('k-select').addEventListener('change', updateCharts);
         document.getElementById('ar-select').addEventListener('change', updateCharts);
-        document.getElementById('inflation-series-select').addEventListener('change', updateCharts);
+        document.getElementById('inflation-series-select').addEventListener('change', () => {
+            applyActiveDatePreset();
+            updateCharts();
+            updateDataStatus();
+        });
         document.getElementById('series-select').addEventListener('change', () => {
             syncChartTypeAvailability();
             updateCharts();
         });
         document.getElementById('show-pce').addEventListener('change', updateCharts);
-        document.getElementById('compare-series-toggle').addEventListener('change', toggleCompareSeriesDropdown);
-        document.getElementById('compare-series-select').addEventListener('change', updateCharts);
+        document.getElementById('compare-series-toggle').addEventListener('change', () => {
+            toggleCompareSeriesDropdown();
+            applyActiveDatePreset();
+        });
+        document.getElementById('compare-series-select').addEventListener('change', () => {
+            applyActiveDatePreset();
+            updateCharts();
+        });
         document.getElementById('reset-btn').addEventListener('click', resetToBaseline);
         document.getElementById('advanced-toggle').addEventListener('click', toggleAdvanced);
 
         // Download full dataset — served alongside the webapp as ismi_data.xlsx.
         async function downloadFullDataset() {
+            if (['_cpi', '_cpic'].includes(getCurrentColumns().inflationSeries) && cpiSnapshot) {
+                const columns = [...new Set(cpiSnapshot.rows.flatMap(row => Object.keys(row)))];
+                downloadCsv(cpiSnapshot.rows, columns, 'cpi_ismi_data.csv');
+                return;
+            }
             const a = document.createElement('a');
             a.href = await latestDataFileUrl('ismi_data.xlsx');
             a.download = 'ismi_data.xlsx';
@@ -1084,20 +1176,30 @@
                 return;
             }
 
-            const { ar, k, posCol, negCol, diffCol } = getCurrentColumns();
+            const { ar, k, posCol, negCol, diffCol, annualCol } = getCurrentColumns();
             const showPCE = document.getElementById('show-pce').checked;
 
             // Get filtered data based on current selections
             const filteredData = allData.slice(timeseriesStartIdx, timeseriesEndIdx + 1);
 
             const columns = ['date'];
-            if (showPCE) columns.push('pce_yoy');
+            if (showPCE) columns.push(annualCol);
             columns.push(diffCol, posCol, negCol);
+            if (document.getElementById('compare-series-toggle').checked) {
+                const other = seriesMap[document.getElementById('compare-series-select').value];
+                const comparison = `ismi_${other}_ar${ar}_k${k}`;
+                if (!columns.includes(comparison)) columns.push(comparison);
+            }
 
-            // Create CSV with selected columns
+            const startDate = filteredData[0]?.date || 'start';
+            const endDate = filteredData[filteredData.length - 1]?.date || 'end';
+            downloadCsv(filteredData, columns, `ismi_k${k}_ar${ar}_${startDate}_to_${endDate}.csv`);
+        }
+
+        function downloadCsv(rows, columns, filename) {
             const csvContent = [
                 columns.join(','),
-                ...filteredData.map(row => columns.map(col => row[col] !== undefined ? row[col] : '').join(','))
+                ...rows.map(row => columns.map(col => row[col] ?? '').join(','))
             ].join('\n');
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1105,14 +1207,13 @@
             const url = URL.createObjectURL(blob);
             link.setAttribute('href', url);
 
-            const startDate = filteredData[0]?.date || 'start';
-            const endDate = filteredData[filteredData.length - 1]?.date || 'end';
-            link.setAttribute('download', `ismi_k${k}_ar${ar}_${startDate}_to_${endDate}.csv`);
+            link.setAttribute('download', filename);
 
             link.style.visibility = 'hidden';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function setChartType(type) {
@@ -1142,12 +1243,14 @@
 
         function setDateRange(years) {
             if (allData.length === 0) return;
-            const maxIdx = allData.length - 1;
+            const maxIdx = latestChartMonth();
+            const { diffCol } = getCurrentColumns();
+            const minIdx = Math.max(0, allData.findIndex(row => Number.isFinite(parseFloat(row[diffCol]))));
             let startIdx;
             if (years === 'all') {
-                startIdx = 0;
+                startIdx = minIdx;
             } else {
-                startIdx = Math.max(0, maxIdx - years * 12 + 1);
+                startIdx = Math.max(minIdx, maxIdx - years * 12 + 1);
             }
             timeseriesStartIdx = startIdx;
             timeseriesEndIdx = maxIdx;
@@ -1160,6 +1263,11 @@
             });
             updateDateDisplays();
             updateTimeSeriesChart('none');
+        }
+
+        function applyActiveDatePreset() {
+            const preset = document.querySelector('.preset-chips button.active')?.textContent.trim();
+            if (preset) setDateRange(preset === 'All' ? 'all' : parseInt(preset, 10));
         }
 
         // Render from the selected data at a fixed size; never enlarge a phone screenshot.
