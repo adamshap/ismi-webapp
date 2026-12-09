@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cpi_calendar import check, parse_releases
+from cpi_calendar import check, parse_releases, publication_due
 
 
 class CpiCalendarTests(unittest.TestCase):
@@ -24,3 +24,9 @@ class CpiCalendarTests(unittest.TestCase):
         now = datetime(2027, 1, 15, 15, tzinfo=timezone.utc)
         self.assertEqual(check('2026-11', now, [], lambda: '2026-12'), ('2026-12', None))
         self.assertIsNone(check('2026-12', now, [], lambda: '2026-12'))
+
+    def test_retry_publication_when_repository_is_ahead(self):
+        now = datetime(2026, 12, 10, 15, tzinfo=timezone.utc)
+        download = lambda url: b'{"data_through":"2026-10"}'
+        self.assertTrue(publication_due('2026-11', now, download))
+        self.assertFalse(publication_due('2026-10', now, download))

@@ -25,6 +25,7 @@ jobs:
       contents: write
     outputs:
       changed: ${{ steps.calculate.outputs.changed }}
+      republish: ${{ steps.calendar.outputs.republish }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,7 +67,7 @@ jobs:
           git push origin HEAD:main
   publish:
     needs: update
-    if: needs.update.outputs.changed == 'true'
+    if: needs.update.outputs.changed == 'true' || needs.update.outputs.republish == 'true'
     permissions:
       actions: read
       contents: read

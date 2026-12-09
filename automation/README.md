@@ -99,3 +99,5 @@ calendar is unavailable or has rolled over, it checks the published headline
 CPI series directly. The updater preserves the existing versioned Pages data
 if an input is missing or fails validation. To recalculate a month without
 publishing, dispatch the workflow with the reference month in `validate_month`.
+The same schedule retries Pages publication if the committed CPI month is
+ahead of the deployed snapshot.

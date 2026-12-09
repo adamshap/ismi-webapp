@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+from urllib.error import HTTPError
 import urllib.request
 from zoneinfo import ZoneInfo
 
@@ -11,6 +12,7 @@ CALENDAR = 'https://www.bls.gov/schedule/news_release/bls.ics'
 MIRROR = 'https://blsmon1.bls.gov/schedule/news_release/bls.ics'
 EASTERN = ZoneInfo('America/New_York')
 API = 'https://api.bls.gov/publicAPI/v2/timeseries/data/'
+PUBLISHED_SNAPSHOT = 'https://adamshap.github.io/ismi-webapp/cpi-ismi.json'
 
 
 def fetch(url, payload=None):
@@ -67,6 +69,20 @@ def check(latest, now, releases, probe=published_month):
     return None
 
 
+def publication_due(latest, now, download=fetch):
+    try:
+        url = f'{PUBLISHED_SNAPSHOT}?check={int(now.timestamp())}'
+        live_month = json.loads(download(url))['data_through']
+        return live_month < latest
+    except HTTPError as error:
+        if error.code == 404:
+            return True
+        print(f'Could not check the deployed CPI snapshot: {error}')
+    except (OSError, KeyError, ValueError) as error:
+        print(f'Could not check the deployed CPI snapshot: {error}')
+    return False
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     latest = json.loads((root / 'cpi-ismi.json').read_bytes())['data_through']
@@ -77,13 +93,17 @@ def main():
             break
         except (OSError, ValueError) as error:
             print(f'CPI calendar unavailable at {url}: {error}')
-    result = check(latest, datetime.now(timezone.utc), releases)
+    now = datetime.now(timezone.utc)
+    result = check(latest, now, releases)
     month, when = result or ('', None)
     release_utc = when.isoformat() if when else ''
     print(f'CPI data through {latest}. ' + (f'Update due for {month}.' if month else 'No update due.'))
+    republish = not month and publication_due(latest, now)
+    if republish:
+        print('The live site is missing the committed CPI snapshot; retrying publication.')
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a', encoding='utf8') as file:
-            file.write(f'expected_month={month}\nrelease_utc={release_utc}\n')
+            file.write(f'expected_month={month}\nrelease_utc={release_utc}\nrepublish={str(republish).lower()}\n')
 
 
 if __name__ == '__main__':
