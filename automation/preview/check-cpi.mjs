@@ -40,31 +40,54 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      window.basketMarkerDraws = 0;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+        if (text === 'May 2018 basket change') window.basketMarkerDraws++;
+        return fillText.call(this, text, ...args);
+      };
+    });
     await page.goto(base + 'ism_webapp.html?smoke=' + Date.now());
-    await page.waitForFunction(() => cpiSnapshot?.rows.length > 90, null, {timeout});
+    await page.waitForFunction(() => cpiSnapshot?.rows[0]?.date === '2010-01', null, {timeout});
     if (mobile) await page.locator('#mobileToggle').click();
     for (const [selector, label, group] of [['_cpi', 'Headline CPI', 'headline'], ['_cpic', 'Core CPI', 'core']]) {
       await page.locator('#inflation-series-select').selectOption(selector);
+      const previousDraws = await page.evaluate(() => window.basketMarkerDraws);
+      await page.getByRole('button', {name:'All', exact:true}).click();
+      await page.waitForFunction(previous => window.basketMarkerDraws > previous, previousDraws, {timeout});
       assert.match(await page.locator('#chartTitle').textContent(), new RegExp(label));
       const validated = await page.evaluate(group => {
         const key = `ismi_fine_${group}_ar1_k3`;
         const latest = cpiSnapshot.rows.at(-1);
         const points = Chart.getChart('timeSeriesChart').data.datasets[0].data.filter(point => Number.isFinite(point.y));
-        return {month: latest.date, value: latest[key], last: points.at(-1), count: points.length,
+        return {month: latest.date, value: latest[key], first: points.at(0), last: points.at(-1), count: points.length,
                 card: document.querySelector('#current-ism').textContent, viewport: document.documentElement.scrollWidth};
       }, group);
       assert.equal(validated.last.x, validated.month);
       assert.equal(validated.last.y, validated.value);
       assert.equal(validated.card, validated.value.toFixed(3));
-      assert.ok(validated.count >= 12);
+      assert.equal(validated.first.x, '2010-01');
+      assert.ok(validated.count >= 196);
       assert.equal(validated.viewport, width);
-      console.log(`${width}px ${label} ${validated.month}: ${validated.value.toFixed(6)} (${validated.count} plotted months)`);
+      assert.match(await page.locator('#basketChangeNote').textContent(), /May 2018/);
+      assert.match(await page.locator('#basketChangeNote').textContent(),
+        group === 'headline' ? /104 to 114/ : /52 to 54/);
+      console.log(`${width}px ${label} ${validated.first.x} to ${validated.month}: ${validated.value.toFixed(6)} (${validated.count} plotted months; May 2018 marker rendered)`);
     }
+    await page.getByRole('button', {name:'Line', exact:true}).click();
+    assert.ok(await page.evaluate(() => {
+      const previous = window.basketMarkerDraws;
+      const exportChart = renderExportChart(Chart.getChart('timeSeriesChart'));
+      exportChart.destroy();
+      return window.basketMarkerDraws > previous;
+    }), 'The May 2018 annotation draws on exported PNGs too');
     if (mobile) await page.locator('#mobileToggle').click();
     const exportPath = page.waitForEvent('download');
     await page.getByRole('button', {name: 'Chart data (CSV)'}).click();
     const content = await readFile(await (await exportPath).path(), 'utf8');
     assert.match(content.split('\n')[0], /ismi_fine_core_ar1_k3/);
+    assert.match(content.split('\n')[1], /^2010-01,/);
     assert.deepEqual(errors, []);
     await context.close();
   }

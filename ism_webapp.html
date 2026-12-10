@@ -50,6 +50,7 @@
         .data-update { display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--muted); font-size: 13px; margin-top: 5px; }
         .data-update[hidden] { display: none; }
         .description { font-size: 15px; line-height: 1.6; color: var(--muted); margin: 14px 0 18px; max-width: 96ch; }
+        .chart-basket-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
         .charts { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
         .stats-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: transparent; border-radius: 0; padding: 15px 0; }
         .stat-box { padding: 0 22px; display: grid; grid-template-rows: 1fr auto; gap: 5px; }
@@ -387,6 +388,7 @@
             <div class="chart-wrapper">
                 <canvas id="timeSeriesChart" role="img" aria-label="ISMI over the selected date range"></canvas>
             </div>
+            <p id="basketChangeNote" class="chart-basket-note" hidden></p>
 
             <div class="chart-share-actions">
                 <button id="share-chart-btn" type="button" class="share-chart-btn-prominent" onclick="shareChart()">
@@ -534,6 +536,38 @@
         let timeseriesStartIdx = 0;
         let timeseriesEndIdx = 0;
         let timeSeriesChartInstance = null;
+        const basketChangeMarker = {
+            id: 'basketChangeMarker',
+            afterDatasetsDraw(chart, args, options) {
+                if (!options.date) return;
+                const {ctx, chartArea, scales: {x}} = chart;
+                const value = x.parse(options.date);
+                if (!Number.isFinite(value) || value < x.min || value > x.max) return;
+                const marker = x.getPixelForValue(value);
+                ctx.save();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#58718a';
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(marker, chartArea.top);
+                ctx.lineTo(marker, chartArea.bottom);
+                ctx.stroke();
+                const label = 'May 2018 basket change';
+                const exporting = !chart.options.responsive;
+                const height = exporting ? 28 : 19;
+                ctx.font = `${exporting ? 20 : 11}px sans-serif`;
+                const width = ctx.measureText(label).width + 12;
+                const left = Math.min(Math.max(chartArea.left, marker + 5), chartArea.right - width);
+                const top = chartArea.top + 5;
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(left, top, width, height);
+                ctx.fillStyle = '#33495f';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, left + 6, top + height / 2);
+                ctx.restore();
+            }
+        };
+        if (typeof Chart !== 'undefined') Chart.register(basketChangeMarker);
 
         async function loadData(force = false) {
             if (refreshInProgress || sharingChart || (!force && document.visibilityState === 'hidden')) return;
@@ -737,6 +771,20 @@
             const showPCE = document.getElementById('show-pce').checked;
             const compareSeriesToggle = document.getElementById('compare-series-toggle').checked;
             const compareSeries = document.getElementById('compare-series-select').value;
+            const cpiGroups = [_cpiGroup(inflationSeries), compareSeriesToggle && _cpiGroup(compareSeries)].filter(Boolean);
+            const basketChange = cpiGroups.length ? cpiSnapshot?.basket_change : null;
+            const note = document.getElementById('basketChangeNote');
+            note.hidden = !basketChange;
+            if (basketChange) {
+                const changes = [...new Set(cpiGroups)].map(group => {
+                    const [before, after] = basketChange[group];
+                    return `${group === 'headline' ? 'Headline' : 'Core'} CPI went from ${before} to ${after} categories.`;
+                });
+                note.textContent = 'CPI basket changed in May 2018. ' + changes.join(' ');
+            }
+            const canvas = document.getElementById('timeSeriesChart');
+            if (basketChange) canvas.setAttribute('aria-describedby', note.id);
+            else canvas.removeAttribute('aria-describedby');
 
             // Update chart title — baseline = headline + AR(1) + k=3
             const titleParts = [seriesLabels[inflationSeries] || 'Headline'];
@@ -964,6 +1012,7 @@
                         intersect: false
                     },
                     plugins: {
+                        basketChangeMarker: basketChange ? {date: basketChange.date} : false,
                         legend: {
                             display: showLegend,
                             position: 'top',
@@ -1268,6 +1317,10 @@
         function applyActiveDatePreset() {
             const preset = document.querySelector('.preset-chips button.active')?.textContent.trim();
             if (preset) setDateRange(preset === 'All' ? 'all' : parseInt(preset, 10));
+        }
+
+        function _cpiGroup(series) {
+            return series === '_cpi' ? 'headline' : series === '_cpic' ? 'core' : null;
         }
 
         // Render from the selected data at a fixed size; never enlarge a phone screenshot.

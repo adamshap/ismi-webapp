@@ -204,7 +204,8 @@ def main():
                 if args.bulk_directory and abs(last[field] - baseline) > .000001:
                     raise ValueError(f'Approved CPI {group} preview did not reproduce')
         return
-    updated = {'data_through': str(through), 'release_utc': args.release_utc or None, 'rows': stored['rows'] + rows}
+    updated = {**stored, 'data_through': str(through), 'release_utc': args.release_utc or None,
+               'rows': stored['rows'] + rows}
     path.write_text(json.dumps(updated, separators=(',', ':'), allow_nan=False) + '\n', encoding='utf8')
     if str(through.year - 1) not in json.loads(basket.read_bytes())['december_weights']:
         basket.write_text(json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf8')

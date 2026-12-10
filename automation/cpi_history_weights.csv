@@ -1,0 +1,937 @@
+basket_from,december_weight_year,component_code,component,parent_code,core,bls_seasonally_adjusted,december_weight
+2010-01,2009,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.03998462
+2010-01,2010,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.03900998
+2010-01,2011,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.05098819
+2010-01,2012,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.05199395
+2010-01,2013,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.04900599
+2010-01,2014,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.04798861
+2010-01,2015,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.04300000
+2010-01,2016,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.04097925
+2010-01,2017,SEFA01,Flour and prepared flour mixes,SAF11,False,True,0.03999458
+2010-01,2009,SEFA02,Breakfast cereal,SAF11,False,True,0.19992312
+2010-01,2010,SEFA02,Breakfast cereal,SAF11,False,True,0.19404965
+2010-01,2011,SEFA02,Breakfast cereal,SAF11,False,True,0.29693125
+2010-01,2012,SEFA02,Breakfast cereal,SAF11,False,True,0.28896639
+2010-01,2013,SEFA02,Breakfast cereal,SAF11,False,True,0.19602394
+2010-01,2014,SEFA02,Breakfast cereal,SAF11,False,True,0.19695326
+2010-01,2015,SEFA02,Breakfast cereal,SAF11,False,True,0.19200000
+2010-01,2016,SEFA02,Breakfast cereal,SAF11,False,True,0.18590586
+2010-01,2017,SEFA02,Breakfast cereal,SAF11,False,True,0.15497901
+2010-01,2009,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.11895425
+2010-01,2010,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.11803020
+2010-01,2011,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.13396898
+2010-01,2012,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.12998488
+2010-01,2013,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.12901576
+2010-01,2014,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.12597010
+2010-01,2015,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.13500000
+2010-01,2016,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.12993420
+2010-01,2017,SEFA03,"Rice, pasta, cornmeal",SAF11,False,True,0.11898388
+2010-01,2009,SEFB01,Bread,SAF11,False,False,0.21291812
+2010-01,2010,SEFB01,Bread,SAF11,False,False,0.21205426
+2010-01,2011,SEFB01,Bread,SAF11,False,False,0.22494792
+2010-01,2012,SEFB01,Bread,SAF11,False,False,0.22397395
+2010-01,2013,SEFB01,Bread,SAF11,False,False,0.22902797
+2010-01,2014,SEFB01,Bread,SAF11,False,False,0.22994543
+2010-01,2015,SEFB01,Bread,SAF11,False,False,0.21800000
+2010-01,2016,SEFB01,Bread,SAF11,False,False,0.21189270
+2010-01,2017,SEFB01,Bread,SAF11,False,False,0.19197399
+2010-01,2009,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.10895810
+2010-01,2010,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.10902790
+2010-01,2011,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.11397361
+2010-01,2012,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.11398674
+2010-01,2013,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.11501405
+2010-01,2014,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.11597248
+2010-01,2015,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.10800000
+2010-01,2016,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.10594635
+2010-01,2017,SEFB02,"Fresh biscuits, rolls, muffins",SAF11,False,False,0.09298740
+2010-01,2009,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.20092273
+2010-01,2010,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.19705042
+2010-01,2011,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.18595694
+2010-01,2012,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.18497849
+2010-01,2013,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.18902309
+2010-01,2014,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.18895515
+2010-01,2015,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.17600000
+2010-01,2016,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.17391193
+2010-01,2017,SEFB03,"Cakes, cupcakes, and cookies",SAF11,False,True,0.16297792
+2010-01,2009,SEFB04,Other bakery products,SAF11,False,True,0.22591312
+2010-01,2010,SEFB04,Other bakery products,SAF11,False,True,0.22005631
+2010-01,2011,SEFB04,Other bakery products,SAF11,False,True,0.23494560
+2010-01,2012,SEFB04,Other bakery products,SAF11,False,True,0.23697244
+2010-01,2013,SEFB04,Other bakery products,SAF11,False,True,0.23402859
+2010-01,2014,SEFB04,Other bakery products,SAF11,False,True,0.23294471
+2010-01,2015,SEFB04,Other bakery products,SAF11,False,True,0.22500000
+2010-01,2016,SEFB04,Other bakery products,SAF11,False,True,0.21988865
+2010-01,2017,SEFB04,Other bakery products,SAF11,False,True,0.20197264
+2010-01,2009,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.64936571
+2010-01,2010,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.71443870
+2010-01,2011,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.84557269
+2010-01,2012,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.84178579
+2010-01,2013,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.73721219
+2010-01,2014,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.87955392
+2010-01,2015,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.72300000
+2010-01,2016,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.63916994
+2010-01,2017,SAF1121,"Meats, poultry, and fish",SAF11,False,True,1.53779168
+2010-01,2009,SEFH,Eggs,SAF11,False,True,0.09496348
+2010-01,2010,SEFH,Eggs,SAF11,False,True,0.09902534
+2010-01,2011,SEFH,Eggs,SAF11,False,True,0.11397361
+2010-01,2012,SEFH,Eggs,SAF11,False,True,0.11298686
+2010-01,2013,SEFH,Eggs,SAF11,False,True,0.12201490
+2010-01,2014,SEFH,Eggs,SAF11,False,True,0.13396821
+2010-01,2015,SEFH,Eggs,SAF11,False,True,0.15300000
+2010-01,2016,SEFH,Eggs,SAF11,False,True,0.09894989
+2010-01,2017,SEFH,Eggs,SAF11,False,True,0.09698686
+2010-01,2009,SEFJ01,Milk,SAF11,False,True,0.27089582
+2010-01,2010,SEFJ01,Milk,SAF11,False,True,0.28107192
+2010-01,2011,SEFJ01,Milk,SAF11,False,True,0.29893079
+2010-01,2012,SEFJ01,Milk,SAF11,False,True,0.29996511
+2010-01,2013,SEFJ01,Milk,SAF11,False,True,0.27303335
+2010-01,2014,SEFJ01,Milk,SAF11,False,True,0.28293285
+2010-01,2015,SEFJ01,Milk,SAF11,False,True,0.24400000
+2010-01,2016,SEFJ01,Milk,SAF11,False,True,0.23488106
+2010-01,2017,SEFJ01,Milk,SAF11,False,True,0.20697196
+2010-01,2009,SEFJ02,Cheese and related products,SAF11,False,True,0.26189928
+2010-01,2010,SEFJ02,Cheese and related products,SAF11,False,True,0.26906885
+2010-01,2011,SEFJ02,Cheese and related products,SAF11,False,True,0.29093264
+2010-01,2012,SEFJ02,Cheese and related products,SAF11,False,True,0.28696662
+2010-01,2013,SEFJ02,Cheese and related products,SAF11,False,True,0.26703262
+2010-01,2014,SEFJ02,Cheese and related products,SAF11,False,True,0.28593214
+2010-01,2015,SEFJ02,Cheese and related products,SAF11,False,True,0.27200000
+2010-01,2016,SEFJ02,Cheese and related products,SAF11,False,True,0.25886891
+2010-01,2017,SEFJ02,Cheese and related products,SAF11,False,True,0.24196722
+2010-01,2009,SEFJ03,Ice cream and related products,SAF11,False,True,0.12895041
+2010-01,2010,SEFJ03,Ice cream and related products,SAF11,False,True,0.13003327
+2010-01,2011,SEFJ03,Ice cream and related products,SAF11,False,True,0.13896782
+2010-01,2012,SEFJ03,Ice cream and related products,SAF11,False,True,0.13398442
+2010-01,2013,SEFJ03,Ice cream and related products,SAF11,False,True,0.12201490
+2010-01,2014,SEFJ03,Ice cream and related products,SAF11,False,True,0.12597010
+2010-01,2015,SEFJ03,Ice cream and related products,SAF11,False,True,0.12000000
+2010-01,2016,SEFJ03,Ice cream and related products,SAF11,False,True,0.11893977
+2010-01,2017,SEFJ03,Ice cream and related products,SAF11,False,True,0.10698551
+2010-01,2009,SEFJ04,Other dairy and related products,SAF11,False,False,0.15893888
+2010-01,2010,SEFJ04,Other dairy and related products,SAF11,False,False,0.15904070
+2010-01,2011,SEFJ04,Other dairy and related products,SAF11,False,False,0.18695671
+2010-01,2012,SEFJ04,Other dairy and related products,SAF11,False,False,0.18397860
+2010-01,2013,SEFJ04,Other dairy and related products,SAF11,False,False,0.19802419
+2010-01,2014,SEFJ04,Other dairy and related products,SAF11,False,False,0.20395160
+2010-01,2015,SEFJ04,Other dairy and related products,SAF11,False,False,0.21100000
+2010-01,2016,SEFJ04,Other dairy and related products,SAF11,False,False,0.20589574
+2010-01,2017,SEFJ04,Other dairy and related products,SAF11,False,False,0.18797454
+2010-01,2009,SEFK01,Apples,SAF11,False,True,0.06997309
+2010-01,2010,SEFK01,Apples,SAF11,False,True,0.07101817
+2010-01,2011,SEFK01,Apples,SAF11,False,True,0.08298079
+2010-01,2012,SEFK01,Apples,SAF11,False,True,0.09298918
+2010-01,2013,SEFK01,Apples,SAF11,False,True,0.08501038
+2010-01,2014,SEFK01,Apples,SAF11,False,True,0.08298031
+2010-01,2015,SEFK01,Apples,SAF11,False,True,0.08600000
+2010-01,2016,SEFK01,Apples,SAF11,False,True,0.08495698
+2010-01,2017,SEFK01,Apples,SAF11,False,True,0.07598971
+2010-01,2009,SEFK02,Bananas,SAF11,False,True,0.06597463
+2010-01,2010,SEFK02,Bananas,SAF11,False,True,0.06601689
+2010-01,2011,SEFK02,Bananas,SAF11,False,True,0.08198102
+2010-01,2012,SEFK02,Bananas,SAF11,False,True,0.08099058
+2010-01,2013,SEFK02,Bananas,SAF11,False,True,0.08801075
+2010-01,2014,SEFK02,Bananas,SAF11,False,True,0.08697936
+2010-01,2015,SEFK02,Bananas,SAF11,False,True,0.09000000
+2010-01,2016,SEFK02,Bananas,SAF11,False,True,0.08695597
+2010-01,2017,SEFK02,Bananas,SAF11,False,True,0.08098903
+2010-01,2009,SEFK03,Citrus fruits,SAF11,False,True,0.07797002
+2010-01,2010,SEFK03,Citrus fruits,SAF11,False,True,0.08402150
+2010-01,2011,SEFK03,Citrus fruits,SAF11,False,True,0.10697523
+2010-01,2012,SEFK03,Citrus fruits,SAF11,False,True,0.10798744
+2010-01,2013,SEFK03,Citrus fruits,SAF11,False,True,0.14001710
+2010-01,2014,SEFK03,Citrus fruits,SAF11,False,True,0.14596536
+2010-01,2015,SEFK03,Citrus fruits,SAF11,False,True,0.14500000
+2010-01,2016,SEFK03,Citrus fruits,SAF11,False,True,0.14492661
+2010-01,2017,SEFK03,Citrus fruits,SAF11,False,True,0.14997968
+2010-01,2009,SEFK04,Other fresh fruits,SAF11,False,True,0.22791235
+2010-01,2010,SEFK04,Other fresh fruits,SAF11,False,True,0.22805836
+2010-01,2011,SEFK04,Other fresh fruits,SAF11,False,True,0.23594537
+2010-01,2012,SEFK04,Other fresh fruits,SAF11,False,True,0.24497151
+2010-01,2013,SEFK04,Other fresh fruits,SAF11,False,True,0.24603005
+2010-01,2014,SEFK04,Other fresh fruits,SAF11,False,True,0.25893855
+2010-01,2015,SEFK04,Other fresh fruits,SAF11,False,True,0.26600000
+2010-01,2016,SEFK04,Other fresh fruits,SAF11,False,True,0.25087296
+2010-01,2017,SEFK04,Other fresh fruits,SAF11,False,True,0.24796641
+2010-01,2009,SEFL01,Potatoes,SAF11,False,True,0.06697424
+2010-01,2010,SEFL01,Potatoes,SAF11,False,True,0.07001792
+2010-01,2011,SEFL01,Potatoes,SAF11,False,True,0.07998148
+2010-01,2012,SEFL01,Potatoes,SAF11,False,True,0.07299151
+2010-01,2013,SEFL01,Potatoes,SAF11,False,True,0.07700941
+2010-01,2014,SEFL01,Potatoes,SAF11,False,True,0.07498220
+2010-01,2015,SEFL01,Potatoes,SAF11,False,True,0.07500000
+2010-01,2016,SEFL01,Potatoes,SAF11,False,True,0.07696103
+2010-01,2017,SEFL01,Potatoes,SAF11,False,True,0.07398998
+2010-01,2009,SEFL02,Lettuce,SAF11,False,False,0.06297578
+2010-01,2010,SEFL02,Lettuce,SAF11,False,False,0.05701459
+2010-01,2011,SEFL02,Lettuce,SAF11,False,False,0.06598472
+2010-01,2012,SEFL02,Lettuce,SAF11,False,False,0.06299267
+2010-01,2013,SEFL02,Lettuce,SAF11,False,False,0.06900843
+2010-01,2014,SEFL02,Lettuce,SAF11,False,False,0.07198292
+2010-01,2015,SEFL02,Lettuce,SAF11,False,False,0.07600000
+2010-01,2016,SEFL02,Lettuce,SAF11,False,False,0.06196862
+2010-01,2017,SEFL02,Lettuce,SAF11,False,False,0.05999187
+2010-01,2009,SEFL03,Tomatoes,SAF11,False,True,0.08596694
+2010-01,2010,SEFL03,Tomatoes,SAF11,False,True,0.07601945
+2010-01,2011,SEFL03,Tomatoes,SAF11,False,True,0.08298079
+2010-01,2012,SEFL03,Tomatoes,SAF11,False,True,0.08599000
+2010-01,2013,SEFL03,Tomatoes,SAF11,False,True,0.08901087
+2010-01,2014,SEFL03,Tomatoes,SAF11,False,True,0.10197580
+2010-01,2015,SEFL03,Tomatoes,SAF11,False,True,0.09000000
+2010-01,2016,SEFL03,Tomatoes,SAF11,False,True,0.08395748
+2010-01,2017,SEFL03,Tomatoes,SAF11,False,True,0.08598835
+2010-01,2009,SEFL04,Other fresh vegetables,SAF11,False,True,0.22191466
+2010-01,2010,SEFL04,Other fresh vegetables,SAF11,False,True,0.23305964
+2010-01,2011,SEFL04,Other fresh vegetables,SAF11,False,True,0.24594306
+2010-01,2012,SEFL04,Other fresh vegetables,SAF11,False,True,0.23997209
+2010-01,2013,SEFL04,Other fresh vegetables,SAF11,False,True,0.24703017
+2010-01,2014,SEFL04,Other fresh vegetables,SAF11,False,True,0.25094044
+2010-01,2015,SEFL04,Other fresh vegetables,SAF11,False,True,0.27400000
+2010-01,2016,SEFL04,Other fresh vegetables,SAF11,False,True,0.25686992
+2010-01,2017,SEFL04,Other fresh vegetables,SAF11,False,True,0.25796505
+2010-01,2009,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.14194541
+2010-01,2010,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.13803532
+2010-01,2011,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.15096505
+2010-01,2012,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.14898267
+2010-01,2013,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.15901942
+2010-01,2014,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.15696275
+2010-01,2015,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.15500000
+2010-01,2016,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.15292256
+2010-01,2017,SEFM01,Canned fruits and vegetables,SAF11,False,True,0.14398050
+2010-01,2009,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.08196848
+2010-01,2010,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.08102073
+2010-01,2011,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.09697755
+2010-01,2012,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.09398907
+2010-01,2013,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.08801075
+2010-01,2014,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.08797912
+2010-01,2015,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.08700000
+2010-01,2016,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.08495698
+2010-01,2017,SEFM02,Frozen fruits and vegetables,SAF11,False,True,0.07998916
+2010-01,2009,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.04898116
+2010-01,2010,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.04801229
+2010-01,2011,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.05598704
+2010-01,2012,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.05599349
+2010-01,2013,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.05800709
+2010-01,2014,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.05698648
+2010-01,2015,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.05600000
+2010-01,2016,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.05397267
+2010-01,2017,SEFM03,Other processed fruits and vegetables including dried,SAF11,False,True,0.04499390
+2010-01,2009,SEFN01,Carbonated drinks,SAF11,False,True,0.29388698
+2010-01,2010,SEFN01,Carbonated drinks,SAF11,False,True,0.28507295
+2010-01,2011,SEFN01,Carbonated drinks,SAF11,False,True,0.28993287
+2010-01,2012,SEFN01,Carbonated drinks,SAF11,False,True,0.28496686
+2010-01,2013,SEFN01,Carbonated drinks,SAF11,False,True,0.28303457
+2010-01,2014,SEFN01,Carbonated drinks,SAF11,False,True,0.28493238
+2010-01,2015,SEFN01,Carbonated drinks,SAF11,False,True,0.27000000
+2010-01,2016,SEFN01,Carbonated drinks,SAF11,False,True,0.26486587
+2010-01,2017,SEFN01,Carbonated drinks,SAF11,False,True,0.24996614
+2010-01,2009,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01299500
+2010-01,2010,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01300333
+2010-01,2011,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01399676
+2010-01,2012,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01399837
+2010-01,2013,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01400171
+2010-01,2014,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01399668
+2010-01,2015,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01100000
+2010-01,2016,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.01099443
+2010-01,2017,SEFN02,Frozen noncarbonated juices and drinks,SAF11,False,False,0.00899878
+2010-01,2009,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.41184162
+2010-01,2010,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.39710161
+2010-01,2011,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.41190463
+2010-01,2012,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.40895244
+2010-01,2013,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.40604960
+2010-01,2014,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.39990509
+2010-01,2015,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.40500000
+2010-01,2016,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.39280109
+2010-01,2017,SEFN03,Nonfrozen noncarbonated juices and drinks,SAF11,False,False,0.35295219
+2010-01,2009,SEFP01,Coffee,SAF11,False,False,0.11095733
+2010-01,2010,SEFP01,Coffee,SAF11,False,False,0.11202867
+2010-01,2011,SEFP01,Coffee,SAF11,False,False,0.14996528
+2010-01,2012,SEFP01,Coffee,SAF11,False,False,0.14098360
+2010-01,2013,SEFP01,Coffee,SAF11,False,False,0.15301869
+2010-01,2014,SEFP01,Coffee,SAF11,False,False,0.15796251
+2010-01,2015,SEFP01,Coffee,SAF11,False,False,0.18200000
+2010-01,2016,SEFP01,Coffee,SAF11,False,False,0.17291244
+2010-01,2017,SEFP01,Coffee,SAF11,False,False,0.16797725
+2010-01,2009,SEFP02,Other beverage materials including tea,SAF11,False,False,0.12195310
+2010-01,2010,SEFP02,Other beverage materials including tea,SAF11,False,False,0.11903046
+2010-01,2011,SEFP02,Other beverage materials including tea,SAF11,False,False,0.09497801
+2010-01,2012,SEFP02,Other beverage materials including tea,SAF11,False,False,0.09398907
+2010-01,2013,SEFP02,Other beverage materials including tea,SAF11,False,False,0.09901209
+2010-01,2014,SEFP02,Other beverage materials including tea,SAF11,False,False,0.09897651
+2010-01,2015,SEFP02,Other beverage materials including tea,SAF11,False,False,0.10900000
+2010-01,2016,SEFP02,Other beverage materials including tea,SAF11,False,False,0.10594635
+2010-01,2017,SEFP02,Other beverage materials including tea,SAF11,False,False,0.09298740
+2010-01,2009,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.05198001
+2010-01,2010,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.05501408
+2010-01,2011,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.06098588
+2010-01,2012,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.05899314
+2010-01,2013,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.05400660
+2010-01,2014,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.05398719
+2010-01,2015,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.05000000
+2010-01,2016,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.04797571
+2010-01,2017,SEFR01,Sugar and sugar substitutes,SAF11,False,True,0.04199431
+2010-01,2009,SEFR02,Candy and chewing gum,SAF11,False,False,0.18892734
+2010-01,2010,SEFR02,Candy and chewing gum,SAF11,False,False,0.18804812
+2010-01,2011,SEFR02,Candy and chewing gum,SAF11,False,False,0.18295764
+2010-01,2012,SEFR02,Candy and chewing gum,SAF11,False,False,0.18297872
+2010-01,2013,SEFR02,Candy and chewing gum,SAF11,False,False,0.18302236
+2010-01,2014,SEFR02,Candy and chewing gum,SAF11,False,False,0.18495610
+2010-01,2015,SEFR02,Candy and chewing gum,SAF11,False,False,0.19000000
+2010-01,2016,SEFR02,Candy and chewing gum,SAF11,False,False,0.18490636
+2010-01,2017,SEFR02,Candy and chewing gum,SAF11,False,False,0.18597481
+2010-01,2009,SEFR03,Other sweets,SAF11,False,True,0.05497886
+2010-01,2010,SEFR03,Other sweets,SAF11,False,True,0.05401382
+2010-01,2011,SEFR03,Other sweets,SAF11,False,True,0.06298542
+2010-01,2012,SEFR03,Other sweets,SAF11,False,True,0.06299267
+2010-01,2013,SEFR03,Other sweets,SAF11,False,True,0.06000733
+2010-01,2014,SEFR03,Other sweets,SAF11,False,True,0.05998576
+2010-01,2015,SEFR03,Other sweets,SAF11,False,True,0.05600000
+2010-01,2016,SEFR03,Other sweets,SAF11,False,True,0.05597166
+2010-01,2017,SEFR03,Other sweets,SAF11,False,True,0.05399269
+2010-01,2009,SEFS01,Butter and margarine,SAF11,False,False,0.06197617
+2010-01,2010,SEFS01,Butter and margarine,SAF11,False,False,0.06701715
+2010-01,2011,SEFS01,Butter and margarine,SAF11,False,False,0.07698218
+2010-01,2012,SEFS01,Butter and margarine,SAF11,False,False,0.07499128
+2010-01,2013,SEFS01,Butter and margarine,SAF11,False,False,0.06900843
+2010-01,2014,SEFS01,Butter and margarine,SAF11,False,False,0.07698173
+2010-01,2015,SEFS01,Butter and margarine,SAF11,False,False,0.07000000
+2010-01,2016,SEFS01,Butter and margarine,SAF11,False,False,0.06596659
+2010-01,2017,SEFS01,Butter and margarine,SAF11,False,False,0.06099174
+2010-01,2009,SEFS02,Salad dressing,SAF11,False,True,0.06297578
+2010-01,2010,SEFS02,Salad dressing,SAF11,False,True,0.06301612
+2010-01,2011,SEFS02,Salad dressing,SAF11,False,True,0.06698449
+2010-01,2012,SEFS02,Salad dressing,SAF11,False,True,0.06599232
+2010-01,2013,SEFS02,Salad dressing,SAF11,False,True,0.06500794
+2010-01,2014,SEFS02,Salad dressing,SAF11,False,True,0.06198529
+2010-01,2015,SEFS02,Salad dressing,SAF11,False,True,0.05900000
+2010-01,2016,SEFS02,Salad dressing,SAF11,False,True,0.05697115
+2010-01,2017,SEFS02,Salad dressing,SAF11,False,True,0.05299282
+2010-01,2009,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.10695887
+2010-01,2010,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.10202611
+2010-01,2011,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.11897245
+2010-01,2012,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.12098593
+2010-01,2013,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.11101356
+2010-01,2014,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.10697461
+2010-01,2015,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.11100000
+2010-01,2016,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.10894483
+2010-01,2017,SEFS03,Other fats and oils including peanut butter,SAF11,False,False,0.10298605
+2010-01,2009,SEFT01,Soups,SAF11,False,True,0.09196463
+2010-01,2010,SEFT01,Soups,SAF11,False,True,0.09002304
+2010-01,2011,SEFT01,Soups,SAF11,False,True,0.09597778
+2010-01,2012,SEFT01,Soups,SAF11,False,True,0.09398907
+2010-01,2013,SEFT01,Soups,SAF11,False,True,0.09401148
+2010-01,2014,SEFT01,Soups,SAF11,False,True,0.09297793
+2010-01,2015,SEFT01,Soups,SAF11,False,True,0.09000000
+2010-01,2016,SEFT01,Soups,SAF11,False,True,0.09195344
+2010-01,2017,SEFT01,Soups,SAF11,False,True,0.08298876
+2010-01,2009,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.30988083
+2010-01,2010,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.30107704
+2010-01,2011,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.30492940
+2010-01,2012,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.30096500
+2010-01,2013,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.28103433
+2010-01,2014,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.28493238
+2010-01,2015,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.26900000
+2010-01,2016,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.26186739
+2010-01,2017,SEFT02,Frozen and freeze dried prepared foods,SAF11,False,False,0.24096736
+2010-01,2009,SEFT03,Snacks,SAF11,False,True,0.31787775
+2010-01,2010,SEFT03,Snacks,SAF11,False,True,0.31408037
+2010-01,2011,SEFT03,Snacks,SAF11,False,True,0.32192546
+2010-01,2012,SEFT03,Snacks,SAF11,False,True,0.32796186
+2010-01,2013,SEFT03,Snacks,SAF11,False,True,0.32603982
+2010-01,2014,SEFT03,Snacks,SAF11,False,True,0.32992170
+2010-01,2015,SEFT03,Snacks,SAF11,False,True,0.34000000
+2010-01,2016,SEFT03,Snacks,SAF11,False,True,0.32983297
+2010-01,2017,SEFT03,Snacks,SAF11,False,True,0.31395747
+2010-01,2009,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.25690120
+2010-01,2010,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.25006399
+2010-01,2011,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.28093495
+2010-01,2012,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.28296709
+2010-01,2013,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.28803518
+2010-01,2014,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.29193072
+2010-01,2015,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.28400000
+2010-01,2016,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.28085778
+2010-01,2017,SEFT04,"Spices, seasonings, condiments, sauces",SAF11,False,True,0.27096329
+2010-01,2009,SEFT05,Baby food and formula,SAF11,False,False,0.08096886
+2010-01,2010,SEFT05,Baby food and formula,SAF11,False,False,0.07902022
+2010-01,2011,SEFT05,Baby food and formula,SAF11,False,False,0.07298310
+2010-01,2012,SEFT05,Baby food and formula,SAF11,False,False,0.07299151
+2010-01,2013,SEFT05,Baby food and formula,SAF11,False,False,0.05400660
+2010-01,2014,SEFT05,Baby food and formula,SAF11,False,False,0.05498695
+2010-01,2015,SEFT05,Baby food and formula,SAF11,False,False,0.05600000
+2010-01,2016,SEFT05,Baby food and formula,SAF11,False,False,0.05597166
+2010-01,2017,SEFT05,Baby food and formula,SAF11,False,False,0.04899336
+2010-01,2009,SEFT06,Other miscellaneous foods,SAF11,False,False,0.43883124
+2010-01,2010,SEFT06,Other miscellaneous foods,SAF11,False,False,0.43211057
+2010-01,2011,SEFT06,Other miscellaneous foods,SAF11,False,False,0.62685486
+2010-01,2012,SEFT06,Other miscellaneous foods,SAF11,False,False,0.63092662
+2010-01,2013,SEFT06,Other miscellaneous foods,SAF11,False,False,0.44005375
+2010-01,2014,SEFT06,Other miscellaneous foods,SAF11,False,False,0.44389465
+2010-01,2015,SEFT06,Other miscellaneous foods,SAF11,False,False,0.45800000
+2010-01,2016,SEFT06,Other miscellaneous foods,SAF11,False,False,0.44577426
+2010-01,2017,SEFT06,Other miscellaneous foods,SAF11,False,False,0.40794474
+2010-01,2009,SEFV01,Full service meals and snacks,SEFV,False,True,2.87500000
+2010-01,2010,SEFV01,Full service meals and snacks,SEFV,False,True,2.86951578
+2010-01,2011,SEFV01,Full service meals and snacks,SEFV,False,True,2.69052540
+2010-01,2012,SEFV01,Full service meals and snacks,SEFV,False,True,2.70900000
+2010-01,2013,SEFV01,Full service meals and snacks,SEFV,False,True,2.75900000
+2010-01,2014,SEFV01,Full service meals and snacks,SEFV,False,True,2.82251586
+2010-01,2015,SEFV01,Full service meals and snacks,SEFV,False,True,2.80400000
+2010-01,2016,SEFV01,Full service meals and snacks,SEFV,False,True,2.81300000
+2010-01,2017,SEFV01,Full service meals and snacks,SEFV,False,True,2.98700000
+2010-01,2009,SEFV02,Limited service meals and snacks,SEFV,False,False,2.35900000
+2010-01,2010,SEFV02,Limited service meals and snacks,SEFV,False,False,2.34660402
+2010-01,2011,SEFV02,Limited service meals and snacks,SEFV,False,False,2.27659841
+2010-01,2012,SEFV02,Limited service meals and snacks,SEFV,False,False,2.29600000
+2010-01,2013,SEFV02,Limited service meals and snacks,SEFV,False,False,2.35600000
+2010-01,2014,SEFV02,Limited service meals and snacks,SEFV,False,False,2.41258618
+2010-01,2015,SEFV02,Limited service meals and snacks,SEFV,False,False,2.45200000
+2010-01,2016,SEFV02,Limited service meals and snacks,SEFV,False,False,2.45900000
+2010-01,2017,SEFV02,Limited service meals and snacks,SEFV,False,False,2.54900000
+2010-01,2009,SEFV03,Food at employee sites and schools,SEFV,False,True,0.26600000
+2010-01,2010,SEFV03,Food at employee sites and schools,SEFV,False,True,0.26895461
+2010-01,2011,SEFV03,Food at employee sites and schools,SEFV,False,True,0.25895432
+2010-01,2012,SEFV03,Food at employee sites and schools,SEFV,False,True,0.26300000
+2010-01,2013,SEFV03,Food at employee sites and schools,SEFV,False,True,0.21000000
+2010-01,2014,SEFV03,Food at employee sites and schools,SEFV,False,True,0.21196364
+2010-01,2015,SEFV03,Food at employee sites and schools,SEFV,False,True,0.19800000
+2010-01,2016,SEFV03,Food at employee sites and schools,SEFV,False,True,0.19900000
+2010-01,2017,SEFV03,Food at employee sites and schools,SEFV,False,True,0.18200000
+2010-01,2009,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.11100000
+2010-01,2010,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.11198110
+2010-01,2011,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.08198554
+2010-01,2012,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.08200000
+2010-01,2013,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.06400000
+2010-01,2014,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.06398902
+2010-01,2015,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.08100000
+2010-01,2016,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.08200000
+2010-01,2017,SEFV04,Food from vending machines and mobile vendors,SEFV,False,False,0.09000000
+2010-01,2009,SEFV05,Other food away from home,SEFV,False,True,0.32600000
+2010-01,2010,SEFV05,Other food away from home,SEFV,False,True,0.32894449
+2010-01,2011,SEFV05,Other food away from home,SEFV,False,True,0.36093633
+2010-01,2012,SEFV05,Other food away from home,SEFV,False,True,0.36300000
+2010-01,2013,SEFV05,Other food away from home,SEFV,False,True,0.31500000
+2010-01,2014,SEFV05,Other food away from home,SEFV,False,True,0.31894529
+2010-01,2015,SEFV05,Other food away from home,SEFV,False,True,0.25000000
+2010-01,2016,SEFV05,Other food away from home,SEFV,False,True,0.24600000
+2010-01,2017,SEFV05,Other food away from home,SEFV,False,True,0.19400000
+2010-01,2009,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.30271334
+2010-01,2010,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.30300000
+2010-01,2011,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.27300000
+2010-01,2012,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.27200000
+2010-01,2013,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.27427156
+2010-01,2014,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.27400000
+2010-01,2015,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.27100000
+2010-01,2016,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.27100000
+2010-01,2017,SEFW01,"Beer, ale, and other malt beverages at home",SAF116,True,True,0.27072205
+2010-01,2009,SEFW02,Distilled spirits at home,SAF116,True,True,0.08092337
+2010-01,2010,SEFW02,Distilled spirits at home,SAF116,True,True,0.07900000
+2010-01,2011,SEFW02,Distilled spirits at home,SAF116,True,True,0.07200000
+2010-01,2012,SEFW02,Distilled spirits at home,SAF116,True,True,0.07100000
+2010-01,2013,SEFW02,Distilled spirits at home,SAF116,True,True,0.07307235
+2010-01,2014,SEFW02,Distilled spirits at home,SAF116,True,True,0.07300000
+2010-01,2015,SEFW02,Distilled spirits at home,SAF116,True,True,0.07400000
+2010-01,2016,SEFW02,Distilled spirits at home,SAF116,True,True,0.07300000
+2010-01,2017,SEFW02,Distilled spirits at home,SAF116,True,True,0.08091692
+2010-01,2009,SEFW03,Wine at home,SAF116,True,True,0.23877389
+2010-01,2010,SEFW03,Wine at home,SAF116,True,True,0.23200000
+2010-01,2011,SEFW03,Wine at home,SAF116,True,True,0.22700000
+2010-01,2012,SEFW03,Wine at home,SAF116,True,True,0.22500000
+2010-01,2013,SEFW03,Wine at home,SAF116,True,True,0.25024777
+2010-01,2014,SEFW03,Wine at home,SAF116,True,True,0.25000000
+2010-01,2015,SEFW03,Wine at home,SAF116,True,True,0.24700000
+2010-01,2016,SEFW03,Wine at home,SAF116,True,True,0.24100000
+2010-01,2017,SEFW03,Wine at home,SAF116,True,True,0.25573744
+2010-01,2009,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.43358940
+2010-01,2010,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.43700000
+2010-01,2011,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.37600000
+2010-01,2012,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.38100000
+2010-01,2013,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.41240833
+2010-01,2014,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.41800000
+2010-01,2015,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.36600000
+2010-01,2016,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.36700000
+2010-01,2017,SEFX,Alcoholic beverages away from home,SAF116,True,True,0.36662359
+2010-01,2009,SEHA,Rent of primary residence,SAH1,True,True,5.96618477
+2010-01,2010,SEHA,Rent of primary residence,SAH1,True,True,5.92500000
+2010-01,2011,SEHA,Rent of primary residence,SAH1,True,True,6.48500000
+2010-01,2012,SEHA,Rent of primary residence,SAH1,True,True,6.54500000
+2010-01,2013,SEHA,Rent of primary residence,SAH1,True,True,6.97678217
+2010-01,2014,SEHA,Rent of primary residence,SAH1,True,True,7.15878115
+2010-01,2015,SEHA,Rent of primary residence,SAH1,True,True,7.73276673
+2010-01,2016,SEHA,Rent of primary residence,SAH1,True,True,7.87500000
+2010-01,2017,SEHA,Rent of primary residence,SAH1,True,True,7.82300000
+2010-01,2009,SEHB,Lodging away from home,SAH1,True,True,0.76902382
+2010-01,2010,SEHB,Lodging away from home,SAH1,True,True,0.77600000
+2010-01,2011,SEHB,Lodging away from home,SAH1,True,True,0.74900000
+2010-01,2012,SEHB,Lodging away from home,SAH1,True,True,0.74100000
+2010-01,2013,SEHB,Lodging away from home,SAH1,True,True,0.79497518
+2010-01,2014,SEHB,Lodging away from home,SAH1,True,True,0.83897435
+2010-01,2015,SEHB,Lodging away from home,SAH1,True,True,0.84097463
+2010-01,2016,SEHB,Lodging away from home,SAH1,True,True,0.85100000
+2010-01,2017,SEHB,Lodging away from home,SAH1,True,True,0.89800000
+2010-01,2009,SEHC,Owners' equivalent rent of residences,SAH1,True,True,25.20678066
+2010-01,2010,SEHC,Owners' equivalent rent of residences,SAH1,True,True,24.90500000
+2010-01,2011,SEHC,Owners' equivalent rent of residences,SAH1,True,True,23.95700000
+2010-01,2012,SEHC,Owners' equivalent rent of residences,SAH1,True,True,24.04100000
+2010-01,2013,SEHC,Owners' equivalent rent of residences,SAH1,True,True,23.89925382
+2010-01,2014,SEHC,Owners' equivalent rent of residences,SAH1,True,True,24.33825596
+2010-01,2015,SEHC,Owners' equivalent rent of residences,SAH1,True,True,24.22626919
+2010-01,2016,SEHC,Owners' equivalent rent of residences,SAH1,True,True,24.58300000
+2010-01,2017,SEHC,Owners' equivalent rent of residences,SAH1,True,True,23.74700000
+2010-01,2009,SEHD,Tenants' and household insurance,SAH1,True,False,0.34701075
+2010-01,2010,SEHD,Tenants' and household insurance,SAH1,True,False,0.34900000
+2010-01,2011,SEHD,Tenants' and household insurance,SAH1,True,False,0.34800000
+2010-01,2012,SEHD,Tenants' and household insurance,SAH1,True,False,0.35400000
+2010-01,2013,SEHD,Tenants' and household insurance,SAH1,True,False,0.35798882
+2010-01,2014,SEHD,Tenants' and household insurance,SAH1,True,False,0.37498854
+2010-01,2015,SEHD,Tenants' and household insurance,SAH1,True,False,0.34998944
+2010-01,2016,SEHD,Tenants' and household insurance,SAH1,True,False,0.34300000
+2010-01,2017,SEHD,Tenants' and household insurance,SAH1,True,False,0.37500000
+2010-01,2009,SEHE01,Fuel oil,SEHE,False,True,0.17900000
+2010-01,2010,SEHE01,Fuel oil,SEHE,False,True,0.20500000
+2010-01,2011,SEHE01,Fuel oil,SEHE,False,True,0.22900000
+2010-01,2012,SEHE01,Fuel oil,SEHE,False,True,0.23329730
+2010-01,2013,SEHE01,Fuel oil,SEHE,False,True,0.17300000
+2010-01,2014,SEHE01,Fuel oil,SEHE,False,True,0.13900000
+2010-01,2015,SEHE01,Fuel oil,SEHE,False,True,0.09300000
+2010-01,2016,SEHE01,Fuel oil,SEHE,False,True,0.10200000
+2010-01,2017,SEHE01,Fuel oil,SEHE,False,True,0.10958919
+2010-01,2009,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.09700000
+2010-01,2010,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.10400000
+2010-01,2011,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.11400000
+2010-01,2012,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.09870270
+2010-01,2013,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.10200000
+2010-01,2014,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.09700000
+2010-01,2015,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.08700000
+2010-01,2016,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.08800000
+2010-01,2017,SEHE02,"Propane, kerosene, and firewood",SEHE,False,True,0.07641081
+2010-01,2009,SEHF01,Electricity,SEHF,False,True,2.84500000
+2010-01,2010,SEHF01,Electricity,SEHF,False,True,2.82223537
+2010-01,2011,SEHF01,Electricity,SEHF,False,True,2.91300000
+2010-01,2012,SEHF01,Electricity,SEHF,False,True,2.85000000
+2010-01,2013,SEHF01,Electricity,SEHF,False,True,2.87122504
+2010-01,2014,SEHF01,Electricity,SEHF,False,True,2.94000000
+2010-01,2015,SEHF01,Electricity,SEHF,False,True,2.83300000
+2010-01,2016,SEHF01,Electricity,SEHF,False,True,2.79400000
+2010-01,2017,SEHF01,Electricity,SEHF,False,True,2.62800000
+2010-01,2009,SEHF02,Utility (piped) gas service,SEHF,False,True,0.90700000
+2010-01,2010,SEHF02,Utility (piped) gas service,SEHF,False,True,0.86876463
+2010-01,2011,SEHF02,Utility (piped) gas service,SEHF,False,True,0.96000000
+2010-01,2012,SEHF02,Utility (piped) gas service,SEHF,False,True,0.91700000
+2010-01,2013,SEHF02,Utility (piped) gas service,SEHF,False,True,0.83377496
+2010-01,2014,SEHF02,Utility (piped) gas service,SEHF,False,True,0.87500000
+2010-01,2015,SEHF02,Utility (piped) gas service,SEHF,False,True,0.75500000
+2010-01,2016,SEHF02,Utility (piped) gas service,SEHF,False,True,0.79800000
+2010-01,2017,SEHF02,Utility (piped) gas service,SEHF,False,True,0.79100000
+2010-01,2009,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.79300000
+2010-01,2010,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.83423814
+2010-01,2011,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.86600000
+2010-01,2012,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.90800000
+2010-01,2013,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.90200000
+2010-01,2014,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.94500000
+2010-01,2015,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.87000000
+2010-01,2016,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.88575576
+2010-01,2017,SEHG01,Water and sewerage maintenance,SEHG,True,True,0.81300000
+2010-01,2009,SEHG02,Garbage and trash collection,SEHG,True,True,0.25900000
+2010-01,2010,SEHG02,Garbage and trash collection,SEHG,True,True,0.26076186
+2010-01,2011,SEHG02,Garbage and trash collection,SEHG,True,True,0.29000000
+2010-01,2012,SEHG02,Garbage and trash collection,SEHG,True,True,0.29300000
+2010-01,2013,SEHG02,Garbage and trash collection,SEHG,True,True,0.27500000
+2010-01,2014,SEHG02,Garbage and trash collection,SEHG,True,True,0.27700000
+2010-01,2015,SEHG02,Garbage and trash collection,SEHG,True,True,0.28700000
+2010-01,2016,SEHG02,Garbage and trash collection,SEHG,True,True,0.28624424
+2010-01,2017,SEHG02,Garbage and trash collection,SEHG,True,True,0.26100000
+2010-01,2009,SEHH01,Floor coverings,SAH3,True,False,0.05400000
+2010-01,2010,SEHH01,Floor coverings,SAH3,True,False,0.05101157
+2010-01,2011,SEHH01,Floor coverings,SAH3,True,False,0.03998054
+2010-01,2012,SEHH01,Floor coverings,SAH3,True,False,0.03800941
+2010-01,2013,SEHH01,Floor coverings,SAH3,True,False,0.04698897
+2010-01,2014,SEHH01,Floor coverings,SAH3,True,False,0.04698878
+2010-01,2015,SEHH01,Floor coverings,SAH3,True,False,0.05898582
+2010-01,2016,SEHH01,Floor coverings,SAH3,True,False,0.05900000
+2010-01,2017,SEHH01,Floor coverings,SAH3,True,False,0.05501294
+2010-01,2009,SEHH02,Window coverings,SAH3,True,False,0.09200000
+2010-01,2010,SEHH02,Window coverings,SAH3,True,False,0.08301883
+2010-01,2011,SEHH02,Window coverings,SAH3,True,False,0.07696254
+2010-01,2012,SEHH02,Window coverings,SAH3,True,False,0.07601882
+2010-01,2013,SEHH02,Window coverings,SAH3,True,False,0.05498710
+2010-01,2014,SEHH02,Window coverings,SAH3,True,False,0.05298735
+2010-01,2015,SEHH02,Window coverings,SAH3,True,False,0.05498678
+2010-01,2016,SEHH02,Window coverings,SAH3,True,False,0.05400000
+2010-01,2017,SEHH02,Window coverings,SAH3,True,False,0.04801130
+2010-01,2009,SEHH03,Other linens,SAH3,True,False,0.18600000
+2010-01,2010,SEHH03,Other linens,SAH3,True,False,0.16903834
+2010-01,2011,SEHH03,Other linens,SAH3,True,False,0.16491973
+2010-01,2012,SEHH03,Other linens,SAH3,True,False,0.15203763
+2010-01,2013,SEHH03,Other linens,SAH3,True,False,0.17595871
+2010-01,2014,SEHH03,Other linens,SAH3,True,False,0.16596038
+2010-01,2015,SEHH03,Other linens,SAH3,True,False,0.15796203
+2010-01,2016,SEHH03,Other linens,SAH3,True,False,0.14000000
+2010-01,2017,SEHH03,Other linens,SAH3,True,False,0.15903742
+2010-01,2009,SEHJ,Furniture and bedding,SAH3,True,True,0.87200000
+2010-01,2010,SEHJ,Furniture and bedding,SAH3,True,True,0.82018603
+2010-01,2011,SEHJ,Furniture and bedding,SAH3,True,True,0.72864534
+2010-01,2012,SEHJ,Furniture and bedding,SAH3,True,True,0.71317653
+2010-01,2013,SEHJ,Furniture and bedding,SAH3,True,True,0.78681539
+2010-01,2014,SEHJ,Furniture and bedding,SAH3,True,True,0.76881647
+2010-01,2015,SEHJ,Furniture and bedding,SAH3,True,True,0.79380918
+2010-01,2016,SEHJ,Furniture and bedding,SAH3,True,True,0.75500000
+2010-01,2017,SEHJ,Furniture and bedding,SAH3,True,True,0.89321017
+2010-01,2009,SEHK,Appliances,SAH3,True,True,0.29700000
+2010-01,2010,SEHK,Appliances,SAH3,True,True,0.28006352
+2010-01,2011,SEHK,Appliances,SAH3,True,True,0.28486135
+2010-01,2012,SEHK,Appliances,SAH3,True,True,0.28507056
+2010-01,2013,SEHK,Appliances,SAH3,True,True,0.28793244
+2010-01,2014,SEHK,Appliances,SAH3,True,True,0.27093532
+2010-01,2015,SEHK,Appliances,SAH3,True,True,0.18895458
+2010-01,2016,SEHK,Appliances,SAH3,True,True,0.17700000
+2010-01,2017,SEHK,Appliances,SAH3,True,True,0.20904919
+2010-01,2009,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.31800000
+2010-01,2010,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.29206624
+2010-01,2011,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.26387156
+2010-01,2012,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.25006190
+2010-01,2013,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.27493549
+2010-01,2014,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.25693866
+2010-01,2015,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.25093968
+2010-01,2016,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.23300000
+2010-01,2017,SEHL01,"Clocks, lamps, and decorator items",SAH3,True,False,0.29606966
+2010-01,2009,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10800000
+2010-01,2010,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10502382
+2010-01,2011,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10394940
+2010-01,2012,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10102501
+2010-01,2013,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10597513
+2010-01,2014,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10697446
+2010-01,2015,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10497477
+2010-01,2016,SEHL02,Indoor plants and flowers,SAH3,True,True,0.10100000
+2010-01,2017,SEHL02,Indoor plants and flowers,SAH3,True,True,0.09402212
+2010-01,2009,SEHL03,Dishes and flatware,SAH3,True,False,0.06700000
+2010-01,2010,SEHL03,Dishes and flatware,SAH3,True,False,0.06101384
+2010-01,2011,SEHL03,Dishes and flatware,SAH3,True,False,0.04797665
+2010-01,2012,SEHL03,Dishes and flatware,SAH3,True,False,0.04601139
+2010-01,2013,SEHL03,Dishes and flatware,SAH3,True,False,0.04498944
+2010-01,2014,SEHL03,Dishes and flatware,SAH3,True,False,0.04099021
+2010-01,2015,SEHL03,Dishes and flatware,SAH3,True,False,0.05398702
+2010-01,2016,SEHL03,Dishes and flatware,SAH3,True,False,0.04900000
+2010-01,2017,SEHL03,Dishes and flatware,SAH3,True,False,0.05801365
+2010-01,2009,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.09000000
+2010-01,2010,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.09002042
+2010-01,2011,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.08495865
+2010-01,2012,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.08302055
+2010-01,2013,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.07698194
+2010-01,2014,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.07398234
+2010-01,2015,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.07098294
+2010-01,2016,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.06900000
+2010-01,2017,SEHL04,Nonelectric cookware and tableware,SAH3,True,False,0.08001883
+2010-01,2009,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.82500000
+2010-01,2010,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.79618058
+2010-01,2011,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.68466675
+2010-01,2012,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.67516712
+2010-01,2013,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.71483228
+2010-01,2014,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.70983055
+2010-01,2015,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.69183369
+2010-01,2016,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.67500000
+2010-01,2017,SEHM,"Tools, hardware, outdoor equipment and supplies",SAH3,True,False,0.67115792
+2010-01,2009,SEHN01,Household cleaning products,SAH3,True,False,0.36200000
+2010-01,2010,SEHN01,Household cleaning products,SAH3,True,False,0.35107963
+2010-01,2011,SEHN01,Household cleaning products,SAH3,True,False,0.36982000
+2010-01,2012,SEHN01,Household cleaning products,SAH3,True,False,0.36008913
+2010-01,2013,SEHN01,Household cleaning products,SAH3,True,False,0.34291954
+2010-01,2014,SEHN01,Household cleaning products,SAH3,True,False,0.33691957
+2010-01,2015,SEHN01,Household cleaning products,SAH3,True,False,0.34891613
+2010-01,2016,SEHN01,Household cleaning products,SAH3,True,False,0.34300000
+2010-01,2017,SEHN01,Household cleaning products,SAH3,True,False,0.33307837
+2010-01,2009,SEHN02,Household paper products,SAH3,True,False,0.23800000
+2010-01,2010,SEHN02,Household paper products,SAH3,True,False,0.24205490
+2010-01,2011,SEHN02,Household paper products,SAH3,True,False,0.24188227
+2010-01,2012,SEHN02,Household paper products,SAH3,True,False,0.24406041
+2010-01,2013,SEHN02,Household paper products,SAH3,True,False,0.25094112
+2010-01,2014,SEHN02,Household paper products,SAH3,True,False,0.24694105
+2010-01,2015,SEHN02,Household paper products,SAH3,True,False,0.23894256
+2010-01,2016,SEHN02,Household paper products,SAH3,True,False,0.23400000
+2010-01,2017,SEHN02,Household paper products,SAH3,True,False,0.22205225
+2010-01,2009,SEHN03,Miscellaneous household products,SAH3,True,True,0.30000000
+2010-01,2010,SEHN03,Miscellaneous household products,SAH3,True,True,0.29606715
+2010-01,2011,SEHN03,Miscellaneous household products,SAH3,True,True,0.28985892
+2010-01,2012,SEHN03,Miscellaneous household products,SAH3,True,True,0.28607081
+2010-01,2013,SEHN03,Miscellaneous household products,SAH3,True,True,0.26693737
+2010-01,2014,SEHN03,Miscellaneous household products,SAH3,True,True,0.26293723
+2010-01,2015,SEHN03,Miscellaneous household products,SAH3,True,True,0.29592886
+2010-01,2016,SEHN03,Miscellaneous household products,SAH3,True,True,0.28400000
+2010-01,2017,SEHN03,Miscellaneous household products,SAH3,True,True,0.27906566
+2010-01,2009,SEHP,Household operations,SAH3,True,False,0.78100000
+2010-01,2010,SEHP,Household operations,SAH3,True,False,0.77217514
+2010-01,2011,SEHP,Household operations,SAH3,True,False,0.72664631
+2010-01,2012,SEHP,Household operations,SAH3,True,False,0.73018074
+2010-01,2013,SEHP,Household operations,SAH3,True,False,0.83080507
+2010-01,2014,SEHP,Household operations,SAH3,True,False,0.84779761
+2010-01,2015,SEHP,Household operations,SAH3,True,False,0.84879596
+2010-01,2016,SEHP,Household operations,SAH3,True,False,0.85600000
+2010-01,2017,SEHP,Household operations,SAH3,True,False,0.85220052
+2010-01,2009,SEAA,Men's apparel,SAA,True,True,0.72280438
+2010-01,2010,SEAA,Men's apparel,SAA,True,True,0.70780344
+2010-01,2011,SEAA,Men's apparel,SAA,True,True,0.67880943
+2010-01,2012,SEAA,Men's apparel,SAA,True,True,0.67518945
+2010-01,2013,SEAA,Men's apparel,SAA,True,True,0.67780279
+2010-01,2014,SEAA,Men's apparel,SAA,True,True,0.65300000
+2010-01,2015,SEAA,Men's apparel,SAA,True,True,0.62900000
+2010-01,2016,SEAA,Men's apparel,SAA,True,True,0.59600000
+2010-01,2017,SEAA,Men's apparel,SAA,True,True,0.58100000
+2010-01,2009,SEAB,Boys' apparel,SAA,True,True,0.17995130
+2010-01,2010,SEAB,Boys' apparel,SAA,True,True,0.17495142
+2010-01,2011,SEAB,Boys' apparel,SAA,True,True,0.17595060
+2010-01,2012,SEAB,Boys' apparel,SAA,True,True,0.18305136
+2010-01,2013,SEAB,Boys' apparel,SAA,True,True,0.18794532
+2010-01,2014,SEAB,Boys' apparel,SAA,True,True,0.18100000
+2010-01,2015,SEAB,Boys' apparel,SAA,True,True,0.16000000
+2010-01,2016,SEAB,Boys' apparel,SAA,True,True,0.15400000
+2010-01,2017,SEAB,Boys' apparel,SAA,True,True,0.15600000
+2010-01,2009,SEAC,Women's apparel,SAA,True,True,1.31764340
+2010-01,2010,SEAC,Women's apparel,SAA,True,True,1.27064714
+2010-01,2011,SEAC,Women's apparel,SAA,True,True,1.24565029
+2010-01,2012,SEAC,Women's apparel,SAA,True,True,1.23834746
+2010-01,2013,SEAC,Women's apparel,SAA,True,True,1.26263264
+2010-01,2014,SEAC,Women's apparel,SAA,True,True,1.21000000
+2010-01,2015,SEAC,Women's apparel,SAA,True,True,1.04100000
+2010-01,2016,SEAC,Women's apparel,SAA,True,True,1.02400000
+2010-01,2017,SEAC,Women's apparel,SAA,True,True,1.04400000
+2010-01,2009,SEAD,Girls' apparel,SAA,True,True,0.26192911
+2010-01,2010,SEAD,Girls' apparel,SAA,True,True,0.24893087
+2010-01,2011,SEAD,Girls' apparel,SAA,True,True,0.26092675
+2010-01,2012,SEAD,Girls' apparel,SAA,True,True,0.25707213
+2010-01,2013,SEAD,Girls' apparel,SAA,True,True,0.23993019
+2010-01,2014,SEAD,Girls' apparel,SAA,True,True,0.22900000
+2010-01,2015,SEAD,Girls' apparel,SAA,True,True,0.20800000
+2010-01,2016,SEAD,Girls' apparel,SAA,True,True,0.20500000
+2010-01,2017,SEAD,Girls' apparel,SAA,True,True,0.18500000
+2010-01,2009,SEAE01,Men's footwear,SAA,True,True,0.23493642
+2010-01,2010,SEAE01,Men's footwear,SAA,True,True,0.22893642
+2010-01,2011,SEAE01,Men's footwear,SAA,True,True,0.20894134
+2010-01,2012,SEAE01,Men's footwear,SAA,True,True,0.21406006
+2010-01,2013,SEAE01,Men's footwear,SAA,True,True,0.21593717
+2010-01,2014,SEAE01,Men's footwear,SAA,True,True,0.21800000
+2010-01,2015,SEAE01,Men's footwear,SAA,True,True,0.21300000
+2010-01,2016,SEAE01,Men's footwear,SAA,True,True,0.21100000
+2010-01,2017,SEAE01,Men's footwear,SAA,True,True,0.21100000
+2010-01,2009,SEAE02,Boys' and girls' footwear,SAA,True,True,0.15295860
+2010-01,2010,SEAE02,Boys' and girls' footwear,SAA,True,True,0.15195780
+2010-01,2011,SEAE02,Boys' and girls' footwear,SAA,True,True,0.15195734
+2010-01,2012,SEAE02,Boys' and girls' footwear,SAA,True,True,0.15404322
+2010-01,2013,SEAE02,Boys' and girls' footwear,SAA,True,True,0.16895084
+2010-01,2014,SEAE02,Boys' and girls' footwear,SAA,True,True,0.17800000
+2010-01,2015,SEAE02,Boys' and girls' footwear,SAA,True,True,0.17000000
+2010-01,2016,SEAE02,Boys' and girls' footwear,SAA,True,True,0.17100000
+2010-01,2017,SEAE02,Boys' and girls' footwear,SAA,True,True,0.16200000
+2010-01,2009,SEAE03,Women's footwear,SAA,True,True,0.33290990
+2010-01,2010,SEAE03,Women's footwear,SAA,True,True,0.31891144
+2010-01,2011,SEAE03,Women's footwear,SAA,True,True,0.31591131
+2010-01,2012,SEAE03,Women's footwear,SAA,True,True,0.32709178
+2010-01,2013,SEAE03,Women's footwear,SAA,True,True,0.32590518
+2010-01,2014,SEAE03,Women's footwear,SAA,True,True,0.32900000
+2010-01,2015,SEAE03,Women's footwear,SAA,True,True,0.31300000
+2010-01,2016,SEAE03,Women's footwear,SAA,True,True,0.30900000
+2010-01,2017,SEAE03,Women's footwear,SAA,True,True,0.29800000
+2010-01,2009,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.19594697
+2010-01,2010,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.19194670
+2010-01,2011,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.20094359
+2010-01,2012,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.20005613
+2010-01,2013,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.13596044
+2010-01,2014,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.13500000
+2010-01,2015,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.15700000
+2010-01,2016,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.15000000
+2010-01,2017,SEAF,Infants' and toddlers' apparel,SAA,True,True,0.13400000
+2010-01,2009,SEAG01,Watches,SAA,True,True,0.04198864
+2010-01,2010,SEAG01,Watches,SAA,True,True,0.04098862
+2010-01,2011,SEAG01,Watches,SAA,True,True,0.08797530
+2010-01,2012,SEAG01,Watches,SAA,True,True,0.09102554
+2010-01,2013,SEAG01,Watches,SAA,True,True,0.04698633
+2010-01,2014,SEAG01,Watches,SAA,True,True,0.04600000
+2010-01,2015,SEAG01,Watches,SAA,True,True,0.07700000
+2010-01,2016,SEAG01,Watches,SAA,True,True,0.07700000
+2010-01,2017,SEAG01,Watches,SAA,True,True,0.09600000
+2010-01,2009,SEAG02,Jewelry,SAA,True,True,0.25393128
+2010-01,2010,SEAG02,Jewelry,SAA,True,True,0.26592615
+2010-01,2011,SEAG02,Jewelry,SAA,True,True,0.23493404
+2010-01,2012,SEAG02,Jewelry,SAA,True,True,0.22406287
+2010-01,2013,SEAG02,Jewelry,SAA,True,True,0.17494910
+2010-01,2014,SEAG02,Jewelry,SAA,True,True,0.16400000
+2010-01,2015,SEAG02,Jewelry,SAA,True,True,0.13300000
+2010-01,2016,SEAG02,Jewelry,SAA,True,True,0.13700000
+2010-01,2017,SEAG02,Jewelry,SAA,True,True,0.15100000
+2010-01,2009,SETA,New and used motor vehicles,SETA,True,True,6.38600000
+2010-01,2010,SETA,New and used motor vehicles,SETA,True,True,6.33300000
+2010-01,2011,SETA,New and used motor vehicles,SETA,True,True,5.65100000
+2010-01,2012,SETA,New and used motor vehicles,SETA,True,True,5.55100000
+2010-01,2013,SETA,New and used motor vehicles,SETA,True,True,5.81500000
+2010-01,2014,SETA,New and used motor vehicles,SETA,True,True,5.72000000
+2010-01,2015,SETA,New and used motor vehicles,SETA,True,True,6.60400000
+2010-01,2016,SETA,New and used motor vehicles,SETA,True,True,6.40300000
+2010-01,2017,SETA,New and used motor vehicles,SETA,True,True,7.08000000
+2010-01,2009,SETB01,Gasoline (all types),SETB,False,True,4.33700000
+2010-01,2010,SETB01,Gasoline (all types),SETB,False,True,4.86500000
+2010-01,2011,SETB01,Gasoline (all types),SETB,False,True,5.27396540
+2010-01,2012,SETB01,Gasoline (all types),SETB,False,True,5.27303460
+2010-01,2013,SETB01,Gasoline (all types),SETB,False,True,4.97900000
+2010-01,2014,SETB01,Gasoline (all types),SETB,False,True,3.90400000
+2010-01,2015,SETB01,Gasoline (all types),SETB,False,True,3.00000000
+2010-01,2016,SETB01,Gasoline (all types),SETB,False,True,3.20800000
+2010-01,2017,SETB01,Gasoline (all types),SETB,False,True,3.82300000
+2010-01,2009,SETB02,Other motor fuels,SETB,False,False,0.18800000
+2010-01,2010,SETB02,Other motor fuels,SETB,False,False,0.21400000
+2010-01,2011,SETB02,Other motor fuels,SETB,False,False,0.18903460
+2010-01,2012,SETB02,Other motor fuels,SETB,False,False,0.18896540
+2010-01,2013,SETB02,Other motor fuels,SETB,False,False,0.08600000
+2010-01,2014,SETB02,Other motor fuels,SETB,False,False,0.07500000
+2010-01,2015,SETB02,Other motor fuels,SETB,False,False,0.04800000
+2010-01,2016,SETB02,Other motor fuels,SETB,False,False,0.04900000
+2010-01,2017,SETB02,Other motor fuels,SETB,False,False,0.08500000
+2010-01,2009,SETC01,Tires,SETC,True,True,0.26200000
+2010-01,2010,SETC01,Tires,SETC,True,True,0.26800000
+2010-01,2011,SETC01,Tires,SETC,True,True,0.29800000
+2010-01,2012,SETC01,Tires,SETC,True,True,0.29300000
+2010-01,2013,SETC01,Tires,SETC,True,True,0.29266364
+2010-01,2014,SETC01,Tires,SETC,True,True,0.28500000
+2010-01,2015,SETC01,Tires,SETC,True,True,0.23800000
+2010-01,2016,SETC01,Tires,SETC,True,True,0.22900000
+2010-01,2017,SETC01,Tires,SETC,True,True,0.22800000
+2010-01,2009,SETC02,Vehicle accessories other than tires,SETC,True,False,0.13900000
+2010-01,2010,SETC02,Vehicle accessories other than tires,SETC,True,False,0.14000000
+2010-01,2011,SETC02,Vehicle accessories other than tires,SETC,True,False,0.14000000
+2010-01,2012,SETC02,Vehicle accessories other than tires,SETC,True,False,0.14100000
+2010-01,2013,SETC02,Vehicle accessories other than tires,SETC,True,False,0.14833636
+2010-01,2014,SETC02,Vehicle accessories other than tires,SETC,True,False,0.15000000
+2010-01,2015,SETC02,Vehicle accessories other than tires,SETC,True,False,0.15800000
+2010-01,2016,SETC02,Vehicle accessories other than tires,SETC,True,False,0.15500000
+2010-01,2017,SETC02,Vehicle accessories other than tires,SETC,True,False,0.15400000
+2010-01,2009,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.16700000
+2010-01,2010,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.17200000
+2010-01,2011,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.15500000
+2010-01,2012,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.14900000
+2010-01,2013,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.15300000
+2010-01,2014,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.16800000
+2010-01,2015,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.16700000
+2010-01,2016,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.16500000
+2010-01,2017,SETD,Motor vehicle maintenance and repair,SETD,True,True,1.12300000
+2010-01,2009,SETE,Motor vehicle insurance,SETE,True,True,2.49200000
+2010-01,2010,SETE,Motor vehicle insurance,SETE,True,True,2.56300000
+2010-01,2011,SETE,Motor vehicle insurance,SETE,True,True,2.42600000
+2010-01,2012,SETE,Motor vehicle insurance,SETE,True,True,2.49700000
+2010-01,2013,SETE,Motor vehicle insurance,SETE,True,True,2.21300000
+2010-01,2014,SETE,Motor vehicle insurance,SETE,True,True,2.30000000
+2010-01,2015,SETE,Motor vehicle insurance,SETE,True,True,2.37900000
+2010-01,2016,SETE,Motor vehicle insurance,SETE,True,True,2.49400000
+2010-01,2017,SETE,Motor vehicle insurance,SETE,True,True,2.35200000
+2010-01,2009,SETF,Motor vehicle fees,SETF,True,False,0.52700000
+2010-01,2010,SETF,Motor vehicle fees,SETF,True,False,0.52600000
+2010-01,2011,SETF,Motor vehicle fees,SETF,True,False,0.56100000
+2010-01,2012,SETF,Motor vehicle fees,SETF,True,False,0.56300000
+2010-01,2013,SETF,Motor vehicle fees,SETF,True,False,0.56700000
+2010-01,2014,SETF,Motor vehicle fees,SETF,True,False,0.56500000
+2010-01,2015,SETF,Motor vehicle fees,SETF,True,False,0.53000000
+2010-01,2016,SETF,Motor vehicle fees,SETF,True,False,0.52900000
+2010-01,2017,SETF,Motor vehicle fees,SETF,True,False,0.53800000
+2010-01,2009,SETG,Public transportation,SETG,True,True,1.18700000
+2010-01,2010,SETG,Public transportation,SETG,True,True,1.22700000
+2010-01,2011,SETG,Public transportation,SETG,True,True,1.18100000
+2010-01,2012,SETG,Public transportation,SETG,True,True,1.18900000
+2010-01,2013,SETG,Public transportation,SETG,True,True,1.16400000
+2010-01,2014,SETG,Public transportation,SETG,True,True,1.12200000
+2010-01,2015,SETG,Public transportation,SETG,True,True,1.13500000
+2010-01,2016,SETG,Public transportation,SETG,True,True,1.08600000
+2010-01,2017,SETG,Public transportation,SETG,True,True,1.15300000
+2010-01,2009,SAM1,Medical care commodities,SAM,True,True,1.61100000
+2010-01,2010,SAM1,Medical care commodities,SAM,True,True,1.63300000
+2010-01,2011,SAM1,Medical care commodities,SAM,True,True,1.71600000
+2010-01,2012,SAM1,Medical care commodities,SAM,True,True,1.71423932
+2010-01,2013,SAM1,Medical care commodities,SAM,True,True,1.70400000
+2010-01,2014,SAM1,Medical care commodities,SAM,True,True,1.77200000
+2010-01,2015,SAM1,Medical care commodities,SAM,True,True,1.80600000
+2010-01,2016,SAM1,Medical care commodities,SAM,True,True,1.85200000
+2010-01,2017,SAM1,Medical care commodities,SAM,True,True,1.74820157
+2010-01,2009,SAM2,Medical care services,SAM,True,True,4.90200000
+2010-01,2010,SAM2,Medical care services,SAM,True,True,4.99400000
+2010-01,2011,SAM2,Medical care services,SAM,True,True,5.34500000
+2010-01,2012,SAM2,Medical care services,SAM,True,True,5.44876068
+2010-01,2013,SAM2,Medical care services,SAM,True,True,5.84700000
+2010-01,2014,SAM2,Medical care services,SAM,True,True,5.94400000
+2010-01,2015,SAM2,Medical care services,SAM,True,True,6.56900000
+2010-01,2016,SAM2,Medical care services,SAM,True,True,6.68700000
+2010-01,2017,SAM2,Medical care services,SAM,True,True,6.92479843
+2010-01,2009,SAR,Recreation,SAR,True,True,6.43700000
+2010-01,2010,SAR,Recreation,SAR,True,True,6.29300000
+2010-01,2011,SAR,Recreation,SAR,True,True,6.04400000
+2010-01,2012,SAR,Recreation,SAR,True,True,5.99000000
+2010-01,2013,SAR,Recreation,SAR,True,True,5.79300000
+2010-01,2014,SAR,Recreation,SAR,True,True,5.75000000
+2010-01,2015,SAR,Recreation,SAR,True,True,5.73400000
+2010-01,2016,SAR,Recreation,SAR,True,True,5.66300000
+2010-01,2017,SAR,Recreation,SAR,True,True,5.73700000
+2010-01,2009,SEEA,Educational books and supplies,SAE,True,True,0.20000000
+2010-01,2010,SEEA,Educational books and supplies,SAE,True,True,0.20403178
+2010-01,2011,SEEA,Educational books and supplies,SAE,True,True,0.20100000
+2010-01,2012,SEEA,Educational books and supplies,SAE,True,True,0.21100000
+2010-01,2013,SEEA,Educational books and supplies,SAE,True,True,0.19500000
+2010-01,2014,SEEA,Educational books and supplies,SAE,True,True,0.20300000
+2010-01,2015,SEEA,Educational books and supplies,SAE,True,True,0.16002240
+2010-01,2016,SEEA,Educational books and supplies,SAE,True,True,0.16597623
+2010-01,2017,SEEA,Educational books and supplies,SAE,True,True,0.13200000
+2010-01,2009,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,2.83500000
+2010-01,2010,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,2.90345218
+2010-01,2011,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,3.01500000
+2010-01,2012,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,3.06900000
+2010-01,2013,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,3.04900000
+2010-01,2014,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,3.12200000
+2010-01,2015,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,3.02842385
+2010-01,2016,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,3.04356421
+2010-01,2017,SEEB,"Tuition, other school fees, and childcare",SAE,True,True,2.90100000
+2010-01,2009,SAE2,Communication,SAE,True,True,3.39900000
+2010-01,2010,SAE2,Communication,SAE,True,True,3.31351604
+2010-01,2011,SAE2,Communication,SAE,True,True,3.58100000
+2010-01,2012,SAE2,Communication,SAE,True,True,3.49900000
+2010-01,2013,SAE2,Communication,SAE,True,True,3.84300000
+2010-01,2014,SAE2,Communication,SAE,True,True,3.73700000
+2010-01,2015,SAE2,Communication,SAE,True,True,3.95655375
+2010-01,2016,SAE2,Communication,SAE,True,True,3.77445956
+2010-01,2017,SAE2,Communication,SAE,True,True,3.67400000
+2010-01,2009,SEGA,Tobacco and smoking products,SAG,True,True,0.87100000
+2010-01,2010,SEGA,Tobacco and smoking products,SAG,True,True,0.90625915
+2010-01,2011,SEGA,Tobacco and smoking products,SAG,True,True,0.80400000
+2010-01,2012,SEGA,Tobacco and smoking products,SAG,True,True,0.80500000
+2010-01,2013,SEGA,Tobacco and smoking products,SAG,True,True,0.70300000
+2010-01,2014,SEGA,Tobacco and smoking products,SAG,True,True,0.71800000
+2010-01,2015,SEGA,Tobacco and smoking products,SAG,True,True,0.65520623
+2010-01,2016,SEGA,Tobacco and smoking products,SAG,True,True,0.66479081
+2010-01,2017,SEGA,Tobacco and smoking products,SAG,True,True,0.65120363
+2010-01,2009,SEGB,Personal care products,SAG,True,False,0.68800000
+2010-01,2010,SEGB,Personal care products,SAG,True,False,0.67119193
+2010-01,2011,SEGB,Personal care products,SAG,True,False,0.65600000
+2010-01,2012,SEGB,Personal care products,SAG,True,False,0.64600000
+2010-01,2013,SEGB,Personal care products,SAG,True,False,0.72700000
+2010-01,2014,SEGB,Personal care products,SAG,True,False,0.72400000
+2010-01,2015,SEGB,Personal care products,SAG,True,False,0.71722576
+2010-01,2016,SEGB,Personal care products,SAG,True,False,0.69977980
+2010-01,2017,SEGB,Personal care products,SAG,True,False,0.70422021
+2010-01,2009,SEGC,Personal care services,SAG,True,False,0.64200000
+2010-01,2010,SEGC,Personal care services,SAG,True,False,0.63818249
+2010-01,2011,SEGC,Personal care services,SAG,True,False,0.63300000
+2010-01,2012,SEGC,Personal care services,SAG,True,False,0.63300000
+2010-01,2013,SEGC,Personal care services,SAG,True,False,0.63300000
+2010-01,2014,SEGC,Personal care services,SAG,True,False,0.63800000
+2010-01,2015,SEGC,Personal care services,SAG,True,False,0.61019207
+2010-01,2016,SEGC,Personal care services,SAG,True,False,0.60980812
+2010-01,2017,SEGC,Personal care services,SAG,True,False,0.62319487
+2010-01,2009,SEGD,Miscellaneous personal services,SAG,True,True,1.04800000
+2010-01,2010,SEGD,Miscellaneous personal services,SAG,True,True,1.05530177
+2010-01,2011,SEGD,Miscellaneous personal services,SAG,True,True,1.08100000
+2010-01,2012,SEGD,Miscellaneous personal services,SAG,True,True,1.08600000
+2010-01,2013,SEGD,Miscellaneous personal services,SAG,True,True,1.10700000
+2010-01,2014,SEGD,Miscellaneous personal services,SAG,True,True,1.12200000
+2010-01,2015,SEGD,Miscellaneous personal services,SAG,True,True,1.00331581
+2010-01,2016,SEGD,Miscellaneous personal services,SAG,True,True,1.01767977
+2010-01,2017,SEGD,Miscellaneous personal services,SAG,True,True,0.99631154
+2010-01,2009,SEGE,Miscellaneous personal goods,SAG,True,True,0.23400000
+2010-01,2010,SEGE,Miscellaneous personal goods,SAG,True,True,0.22606465
+2010-01,2011,SEGE,Miscellaneous personal goods,SAG,True,True,0.21100000
+2010-01,2012,SEGE,Miscellaneous personal goods,SAG,True,True,0.20600000
+2010-01,2013,SEGE,Miscellaneous personal goods,SAG,True,True,0.19500000
+2010-01,2014,SEGE,Miscellaneous personal goods,SAG,True,True,0.19200000
+2010-01,2015,SEGE,Miscellaneous personal goods,SAG,True,True,0.19106014
+2010-01,2016,SEGE,Miscellaneous personal goods,SAG,True,True,0.18594149
+2010-01,2017,SEGE,Miscellaneous personal goods,SAG,True,True,0.22306975

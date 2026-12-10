@@ -101,3 +101,10 @@ if an input is missing or fails validation. To recalculate a month without
 publishing, dispatch the workflow with the reference month in `validate_month`.
 The same schedule retries Pages publication if the committed CPI month is
 ahead of the deployed snapshot.
+
+The January 2010–April 2018 history uses the approved 104-category headline
+and 52-category core baskets. `automation/cpi_history_weights.csv` records the
+archived December weights and seasonal treatment. Run
+`python automation/backfill_cpi.py` to reproduce that fixed history from BLS
+data. The backfill retains the published observations from May 2018 onward
+and records the basket change in the same versioned CPI snapshot.
