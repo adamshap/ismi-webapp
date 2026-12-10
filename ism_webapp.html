@@ -34,17 +34,18 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
     <script data-goatcounter="https://ismi.goatcounter.com/count"
             async src="//gc.zgo.at/count.js"></script>
+    <link rel="stylesheet" href="https://adamshap.github.io/data-dashboard/assets/dashboard-shell.css">
     <style>
-        :root { --blue: #004c97; --ink: #233342; --muted: #647180; --line: #e3e9ef; --wash: #f6f8fa; }
+        :root { --blue: #174f7c; --ink: #243640; --muted: #60727d; --line: #e1e7ea; --wash: #f7f9fa; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; background: #fff; color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
         button, select, input { font: inherit; }
         button, select { cursor: pointer; }
         button { -webkit-tap-highlight-color: transparent; }
         button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 28px 28px 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
         header { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-        h1 { font-size: clamp(24px, 2.5vw, 32px); font-weight: 600; line-height: 1.22; letter-spacing: -.65px; color: var(--blue); margin-bottom: 8px; }
+        h1 { font-size: clamp(24px, 2.5vw, 32px); font-weight: 600; line-height: 1.22; letter-spacing: -.65px; color: var(--ink); margin-bottom: 8px; }
         .subtitle { font-size: 14px; color: var(--muted); }
         .subtitle a { color: var(--blue); text-decoration: none; border-bottom: 1px solid #b5c9dc; }
         .data-update { display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--muted); font-size: 13px; margin-top: 5px; }
@@ -62,9 +63,9 @@
         .controls-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
         .control-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
         .control-group label { font-size: 13px; color: var(--muted); }
-        select { width: 100%; min-height: 40px; padding: 8px 10px; background: var(--wash); border: 1px solid transparent; border-radius: 8px; color: var(--ink); font-size: 14px; }
+        select { width: 100%; min-height: 40px; padding: 8px 10px; background: var(--wash); border: 1px solid #d4dfe4; border-radius: 8px; color: var(--ink); font-size: 14px; }
         select:hover { background: #eef3f7; }
-        .advanced-toggle, .mobile-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 8px 12px; background: var(--wash); border: 1px solid transparent; border-radius: 8px; color: var(--ink); font-size: 14px; }
+        .advanced-toggle, .mobile-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 8px 12px; background: var(--wash); border: 1px solid #d4dfe4; border-radius: 8px; color: var(--ink); font-size: 14px; }
         .advanced-toggle { width: 100%; }
         .caret { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin: -4px 2px 0 0; }
         .advanced-toggle.open .caret, .controls-section:not(.collapsed) .mobile-toggle .caret { transform: rotate(225deg); margin-top: 3px; }
@@ -102,7 +103,7 @@
         .chart-wrapper { position: relative; width: 100%; height: 420px; }
         .chart-wrapper canvas { background: white; }
         .chart-share-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
-        .share-chart-btn-prominent { min-height: 40px; padding: 6px 0; background: none; border: 0; border-radius: 0; color: #4a7ba7; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .share-chart-btn-prominent { min-height: 40px; padding: 6px 0; background: none; border: 0; border-radius: 0; color: var(--blue); font-size: 13px; font-weight: 500; cursor: pointer; }
         .share-chart-btn-prominent:hover { text-decoration: underline; text-underline-offset: 3px; }
         .share-chart-btn-prominent:disabled { color: var(--muted); cursor: wait; }
         .share-icon { display: none; }
@@ -116,7 +117,7 @@
           margin: 48px auto 0;
           padding: 14px 0 20px;
           border-top: 1px solid #e4e9eb;
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+          font-family: inherit;
           font-size: 13px;
           color: #71828b;
           line-height: 1.5;
@@ -147,7 +148,7 @@
         }
         .mobile-toggle { display: none; }
         @media (max-width: 768px) {
-            .container { padding: 20px 16px 0; }
+            .container { padding: 0 16px; }
             h1 { font-size: 23px; letter-spacing: -.4px; }
             .subtitle { font-size: 13px; }
             .data-update { font-size: 12px; gap: 2px 12px; }
@@ -157,7 +158,7 @@
             .stat-box { padding: 0 12px; gap: 7px; }
             .stat-label { font-size: 12px; min-height: 2.7em; }
             .stat-value { font-size: 23px; }
-            .mobile-toggle { display: flex; width: 100%; background: var(--blue); color: white; border: 1px solid var(--blue); padding: 10px 14px; min-height: 44px; font-weight: 600; }
+            .mobile-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 10px; min-height: 38px; background: var(--wash); color: var(--ink); border: 1px solid #d4dfe4; border-radius: 8px; font-size: 14px; font-weight: 500; }
             .controls-section { padding-bottom: 4px; position: static; }
             .controls-section.collapsed .controls-content { display: none; }
             .controls-section:not(.collapsed) .controls-content { padding: 8px 0 12px; }
@@ -192,8 +193,8 @@
         .header-copy { min-width: 0; }
         .data-downloads { display: flex; gap: 8px; flex-wrap: wrap; max-width: 310px; }
         .download-caption { flex-basis: 100%; font-size: 12px; color: var(--muted); margin-bottom: 1px; }
-        .desktop-data-slot .download-btn { min-height: 40px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 500; background: var(--wash); color: var(--blue); white-space: nowrap; }
-        .desktop-data-slot .download-btn:first-of-type { background: var(--blue); color: white; }
+        .desktop-data-slot .download-btn { min-height: 40px; padding: 8px 12px; border: 1px solid #d4dfe4; border-radius: 8px; font-size: 13px; font-weight: 500; background: var(--wash); color: var(--ink); white-space: nowrap; }
+        .desktop-data-slot .download-btn:hover { background: #edf3f6; border-color: #c3d2da; }
         .mobile-data-slot { display: contents; }
         @media (max-width: 768px) {
             .header-layout { display: block; }
@@ -207,7 +208,21 @@
         .data-refresh-status { flex-basis: 100%; font-size: 12px; color: var(--muted); }
     </style>
 </head>
-<body>
+<body class="dashboard-companion">
+    <div class="dashboard-shell">
+        <div class="dashboard-navigation">
+            <nav class="dashboard-tabs" aria-label="Dashboard sections">
+                <a href="https://adamshap.github.io/data-dashboard/">Inflation</a>
+                <a href="https://adamshap.github.io/data-dashboard/spending.html">Real activity</a>
+                <a href="https://adamshap.github.io/data-dashboard/labor.html">Labor market</a>
+                <a href="https://adamshap.github.io/data-dashboard/chart-genie.html">Chart Genie</a>
+            </nav>
+            <nav class="dashboard-related" aria-label="Other dashboards">
+                <a href="https://adamshap.github.io/ismi-webapp/ism_webapp.html" aria-current="page">ISMI</a>
+                <a href="https://adamshap.github.io/supply-demand-webapp/">Supply &amp; demand</a>
+            </nav>
+        </div>
+    </div>
     <div class="container">
         <header>
 <div class="header-layout"><div class="header-copy">            <h1>Inflation Shock Momentum Index (ISMI)</h1>
