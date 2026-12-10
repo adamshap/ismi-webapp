@@ -1,12 +1,13 @@
 name: Update CPI ISMI from BLS
 on:
-  schedule:
-    - cron: '31,41,51 8 * * *'
-      timezone: America/New_York
-    - cron: '1,11,21 9 * * *'
-      timezone: America/New_York
-    - cron: '31 0-7,9-23 * * *'
-      timezone: America/New_York
+  workflow_call:
+    inputs:
+      validate_month:
+        type: string
+        default: ''
+    secrets:
+      BLS_API_KEY:
+        required: false
   workflow_dispatch:
     inputs:
       validate_month:
@@ -42,7 +43,7 @@ jobs:
       - name: Install CPI calculation dependencies
         if: steps.calendar.outputs.expected_month != '' || inputs.validate_month != ''
         run: python -m pip install -r automation/requirements.txt
-      - name: Calculate headline and core CPI ISMI
+      - name: Calculate headline, core, goods and services CPI ISMI
         id: calculate
         if: steps.calendar.outputs.expected_month != '' || inputs.validate_month != ''
         env:
@@ -61,7 +62,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add cpi-ismi.json automation/cpi_basket.json
+          git add cpi-ismi.json automation/cpi_basket.json automation/cpi_sector_baskets.json
           git commit -m "Update CPI ISMI from BLS through ${{ steps.calendar.outputs.expected_month }}"
           git pull --rebase origin main
           git push origin HEAD:main

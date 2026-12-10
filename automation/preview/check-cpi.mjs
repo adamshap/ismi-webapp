@@ -49,9 +49,15 @@ try {
       };
     });
     await page.goto(base + 'ism_webapp.html?smoke=' + Date.now());
-    await page.waitForFunction(() => cpiSnapshot?.rows[0]?.date === '2010-01', null, {timeout});
+    await page.waitForFunction(() => cpiSnapshot?.rows[0]?.date === '2010-01' &&
+      cpiSnapshot?.basket_change?.services?.[1] === 18, null, {timeout});
     if (mobile) await page.locator('#mobileToggle').click();
-    for (const [selector, label, group] of [['_cpi', 'Headline CPI', 'headline'], ['_cpic', 'Core CPI', 'core']]) {
+    for (const [selector, label, group, counts] of [
+      ['_cpi', 'Headline CPI', 'headline', '104 to 114'],
+      ['_cpic', 'Core CPI', 'core', '52 to 54'],
+      ['_cpig', 'CPI Goods', 'goods', '74 to 99'],
+      ['_cpis', 'CPI Services', 'services', '13 to 18'],
+    ]) {
       await page.locator('#inflation-series-select').selectOption(selector);
       const previousDraws = await page.evaluate(() => window.basketMarkerDraws);
       await page.getByRole('button', {name:'All', exact:true}).click();
@@ -71,8 +77,7 @@ try {
       assert.ok(validated.count >= 196);
       assert.equal(validated.viewport, width);
       assert.match(await page.locator('#basketChangeNote').textContent(), /May 2018/);
-      assert.match(await page.locator('#basketChangeNote').textContent(),
-        group === 'headline' ? /104 to 114/ : /52 to 54/);
+      assert.ok((await page.locator('#basketChangeNote').textContent()).includes(counts));
       console.log(`${width}px ${label} ${validated.first.x} to ${validated.month}: ${validated.value.toFixed(6)} (${validated.count} plotted months; May 2018 marker rendered)`);
     }
     await page.getByRole('button', {name:'Line', exact:true}).click();
@@ -82,11 +87,17 @@ try {
       exportChart.destroy();
       return window.basketMarkerDraws > previous;
     }), 'The May 2018 annotation draws on exported PNGs too');
+    await page.locator('#advanced-toggle').click();
+    await page.locator('#compare-series-toggle').check();
+    await page.locator('#compare-series-select').selectOption('_cpig');
+    assert.ok(await page.evaluate(() => Chart.getChart('timeSeriesChart').data.datasets
+      .some(series => series.label.includes('CPI Goods') && series.data.some(point => point.x === '2010-01' && Number.isFinite(point.y)))));
     if (mobile) await page.locator('#mobileToggle').click();
     const exportPath = page.waitForEvent('download');
     await page.getByRole('button', {name: 'Chart data (CSV)'}).click();
     const content = await readFile(await (await exportPath).path(), 'utf8');
-    assert.match(content.split('\n')[0], /ismi_fine_core_ar1_k3/);
+    assert.match(content.split('\n')[0], /ismi_fine_services_ar1_k3/);
+    assert.match(content.split('\n')[0], /ismi_fine_goods_ar1_k3/);
     assert.match(content.split('\n')[1], /^2010-01,/);
     assert.deepEqual(errors, []);
     await context.close();

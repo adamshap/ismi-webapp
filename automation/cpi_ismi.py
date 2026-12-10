@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BULK = 'https://downloadt.bls.gov/pub/time.series/cu/cu.'
 PARTS = ('0.Current', '1.AllItems', '2.Summaries', '11.USFoodBeverage', '12.USHousing',
          '13.USApparel', '14.USTransportation', '15.USMedical', '16.USRecreation',
-         '17.USEducationAndCommunication', '18.USOtherGoodsAndServices')
+         '17.USEducationAndCommunication', '18.USOtherGoodsAndServices', '20.USCommoditiesServicesSpecial')
 HEADLINE, CORE = 'CUUR0000SA0', 'CUUR0000SA0L1E'
 SETTINGS = (1, 3, 12)
 RUNS = (2, 3, 4)
@@ -31,7 +31,7 @@ def series_ids(config):
     return [*nsa, *sa, HEADLINE, CORE]
 
 
-def read_prices(ids, through, bulk_directory=None):
+def read_prices(ids, through, bulk_directory=None, skip_recent=()):
     def read(part):
         raw = (bulk_directory / part).read_bytes() if bulk_directory else fetch(BULK + 'data.' + part)
         f = pd.read_csv(BytesIO(raw), sep='\t', dtype=str)
@@ -50,7 +50,7 @@ def read_prices(ids, through, bulk_directory=None):
     prices = prices.first().unstack().reindex(columns=ids)
     prices.index = pd.PeriodIndex(prices.index, freq='M')
     prices = prices.reindex(pd.period_range('1998-01', through, freq='M'))
-    missing = prices.columns[prices.loc[through].isna()].tolist()
+    missing = [sid for sid in prices.columns[prices.loc[through].isna()] if sid not in skip_recent]
     if not bulk_directory:
         for start in range(0, len(missing), 25):
             batch = missing[start:start + 25]
@@ -104,8 +104,7 @@ def december_weights(categories, annual):
     return weights
 
 
-def calculate(prices, config, months):
-    categories = config['categories']
+def calculate_momentum(prices, categories, months, groups, weights_for_year, annual_ids):
     codes = [item['code'] for item in categories]
     actual = prices[['CUUR0000' + code for code in codes]].set_axis(codes, axis=1)
     source = prices[[(('CUSR0000' if item['seasonally_adjusted'] else 'CUUR0000') + item['code'])
@@ -114,23 +113,19 @@ def calculate(prices, config, months):
     lags = [inflation.shift(n).to_numpy() for n in range(1, 13)]
     seasonal = pd.get_dummies(prices.index.month, drop_first=True).to_numpy(dtype=float)
     values = inflation.to_numpy()
-    core = np.array([item['core'] for item in categories])
-    groups = [('headline', np.ones(len(codes), dtype=bool)), ('core', core)]
     annuals = {}
     rows = []
     for month in months:
         ref_year = month.year - 1
         ref = pd.Period(f'{ref_year}-12', freq='M')
         if ref_year not in annuals:
-            annual = get_annual(ref_year, config)
-            annuals[ref_year] = december_weights(categories, annual)
-            config['december_weights'][str(ref_year)] = annual
+            annuals[ref_year] = weights_for_year(ref_year).reindex(codes)
         original = annuals[ref_year]
         w = (original * actual.loc[month - 1] / actual.loc[ref]).to_numpy()
         i = prices.index.get_loc(month)
         window = slice(i - 120, i + 1)
         row = {'date': str(month)}
-        for group, sid in [('headline', HEADLINE), ('core', CORE)]:
+        for group, sid in annual_ids.items():
             yoy = 100 * (prices.at[month, sid] / prices.at[month - 12, sid] - 1)
             row['cpi_yoy_' + group] = round(float(yoy), 8) if np.isfinite(yoy) else None
         for ar in SETTINGS:
@@ -168,7 +163,24 @@ def calculate(prices, config, months):
     return rows
 
 
+def calculate(prices, config, months):
+    categories = config['categories']
+    groups = [('headline', np.ones(len(categories), dtype=bool)),
+              ('core', np.array([item['core'] for item in categories]))]
+
+    def weights_for_year(year):
+        annual = get_annual(year, config)
+        result = december_weights(categories, annual)
+        config['december_weights'][str(year)] = annual
+        return result
+
+    return calculate_momentum(prices, categories, months, groups, weights_for_year,
+                              {'headline': HEADLINE, 'core': CORE})
+
+
 def main():
+    import cpi_sectors
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--month', required=True)
     parser.add_argument('--release-utc', default='')
@@ -177,8 +189,11 @@ def main():
     args = parser.parse_args()
     path = ROOT / 'cpi-ismi.json'
     basket = ROOT / 'automation/cpi_basket.json'
+    sector_basket = ROOT / 'automation/cpi_sector_baskets.json'
     stored = json.loads(path.read_bytes())
     config = json.loads(basket.read_bytes())
+    sectors_raw = sector_basket.read_bytes()
+    sectors = json.loads(sectors_raw)
     through, latest = pd.Period(args.month, freq='M'), pd.Period(stored['data_through'], freq='M')
     if through < latest or (through == latest and not args.validate):
         print(f'CPI dashboard already covers {stored["data_through"]}.')
@@ -187,17 +202,21 @@ def main():
         released = datetime.fromisoformat(args.release_utc)
         if released.tzinfo is None or released > datetime.now(timezone.utc):
             raise ValueError('CPI release date must be timezone-aware and in the past')
-    prices = read_prices(series_ids(config), through, args.bulk_directory)
+    ids = list(dict.fromkeys(series_ids(config) + cpi_sectors.series_ids(sectors)))
+    prices = read_prices(ids, through, args.bulk_directory, skip_recent=(cpi_sectors.HOUSEHOLD['operations'],))
     months = pd.period_range(min(through, latest + 1), through, freq='M')
     rows = calculate(prices, config, months)
+    for row, sector_row in zip(rows, cpi_sectors.calculate(prices, sectors, months), strict=True):
+        assert row['date'] == sector_row['date']
+        row.update(sector_row)
     last = rows[-1]
-    for group in ('headline', 'core'):
+    for group in ('headline', 'core', 'goods', 'services'):
         if last[f'ismi_fine_{group}_ar1_k3'] is None:
             raise ValueError(f'CPI {through} {group} coverage is only {last[group + "_coverage"]:.2%}; will retry')
     print(json.dumps({key: value for key, value in last.items() if key == 'date' or key.endswith(('coverage', 'ar1_k3'))}, indent=2))
     if args.validate:
         if through == latest:
-            for group in ('headline', 'core'):
+            for group in ('headline', 'core', 'goods', 'services'):
                 field = f'ismi_fine_{group}_ar1_k3'
                 baseline = stored['rows'][-1][field]
                 print(f'{group} saved {baseline:+.8f}, recalculated {last[field]:+.8f}')
@@ -209,6 +228,9 @@ def main():
     path.write_text(json.dumps(updated, separators=(',', ':'), allow_nan=False) + '\n', encoding='utf8')
     if str(through.year - 1) not in json.loads(basket.read_bytes())['december_weights']:
         basket.write_text(json.dumps(config, indent=2, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf8')
+    sector_output = json.dumps(sectors, indent=2, allow_nan=False) + '\n'
+    if sectors_raw.decode().replace('\r\n', '\n') != sector_output:
+        sector_basket.write_text(sector_output, encoding='utf8')
     if output := os.environ.get('GITHUB_OUTPUT'):
         with open(output, 'a', encoding='utf8') as file:
             file.write(f'changed=true\n')

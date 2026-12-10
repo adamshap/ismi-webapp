@@ -93,7 +93,8 @@ them to the preceding month, and requires 99% basket coverage. The rolling
 models use published seasonally adjusted prices where selected and calendar
 month controls otherwise.
 
-`update-cpi-ismi.yml` checks the BLS calendar independently of BEA and retries
+`update-cpi-ismi.yml` uses the dashboard's established schedule while checking
+the BLS calendar independently of BEA. It retries
 throughout the day until it can publish both baseline CPI readings. If the
 calendar is unavailable or has rolled over, it checks the published headline
 CPI series directly. The updater preserves the existing versioned Pages data
@@ -108,3 +109,11 @@ archived December weights and seasonal treatment. Run
 `python automation/backfill_cpi.py` to reproduce that fixed history from BLS
 data. The backfill retains the published observations from May 2018 onward
 and records the basket change in the same versioned CPI snapshot.
+
+Goods and services share the same monthly refresh. The two sector baskets and
+December weights are recorded in `automation/cpi_sector_baskets.json`. The
+updater checks annual sums against BLS commodities and services totals and
+publishes the new month only after all four baseline CPI readings pass the
+coverage check. Household operations prices are reconstructed where BLS does
+not release a standalone reading. `python automation/backfill_cpi_sectors.py`
+reproduces the goods and services history from January 2010.

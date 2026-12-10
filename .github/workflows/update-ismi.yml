@@ -30,6 +30,15 @@ concurrency:
   group: bea-data-update
   cancel-in-progress: false
 jobs:
+  cpi:
+    if: github.event_name == 'schedule'
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/update-cpi-ismi.yml
+    secrets: inherit
   calculate:
     if: github.event_name != 'schedule' || vars.BEA_AUTO_UPDATE_ENABLED == 'true'
     runs-on: ubuntu-latest
