@@ -17,7 +17,7 @@ on:
         options: [validate, update, benchmark]
         default: validate
       follow_calendar:
-        description: 'Use the release calendar (scheduled runs always do)'
+        description: 'Check both release calendars (scheduled runs always do)'
         type: boolean
         default: false
       full_history:
@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   cpi:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || inputs.follow_calendar
     permissions:
       actions: read
       contents: write
