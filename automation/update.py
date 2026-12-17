@@ -13,6 +13,7 @@ import tempfile
 import numpy as np
 import pandas as pd
 
+from bea_workbook import tables
 from bea import BeaClient, fingerprint, inputs
 from engine import calculate, combine, rebuild_required
 from release_calendar import release_metadata
@@ -71,15 +72,13 @@ def run(root: Path, mode: str, full_history: bool, cached_inputs: Path | None, o
         client = BeaClient(os.environ.get('BEA_API_KEY', ''))
         years = f'{now.year - 1},{now.year}'
         try:
-            prices = client.table('U20404', years)
-            spending = client.table('U20405', years)
+            prices, spending = tables(client, ('U20404', 'U20405'), years)
         except RuntimeError:
             # Early January can precede publication of any observations for the new year.
             if now.month != 1:
                 raise
             years = str(now.year - 1)
-            prices = client.table('U20404', years)
-            spending = client.table('U20405', years)
+            prices, spending = tables(client, ('U20404', 'U20405'), years)
         probe = inputs(prices, spending, mapping)
         probe_hash = fingerprint(probe)
         latest_probe = str(pd.Period('1960-01', freq='M') + int(probe.index.max()))
@@ -93,12 +92,11 @@ def run(root: Path, mode: str, full_history: bool, cached_inputs: Path | None, o
                 and probe_hash == state.get('probe_sha256') and latest_probe == previous_latest):
             return {'status': 'unchanged', 'latest_month': previous_latest, 'changed': False, 'data_changed': False}
         print('Downloading full BEA history for current-vintage model inputs…', flush=True)
-        prices = client.table('U20404', 'ALL')
-        spending = client.table('U20405', 'ALL')
+        prices, spending = tables(client, ('U20404', 'U20405'), 'ALL')
         panel = inputs(prices, spending, mapping)
         # A release can arrive between the two table downloads. Fail closed and
         # try again on the next run if either table changed during collection.
-        confirmation = inputs(client.table('U20404', years), client.table('U20405', years), mapping)
+        confirmation = inputs(*tables(client, ('U20404', 'U20405'), years), mapping)
         if fingerprint(panel.reindex(confirmation.index)) != fingerprint(confirmation):
             raise ValueError('BEA release changed during download; waiting for a consistent release')
         # Recompute from the same full-history download to avoid mixed-vintage hashes.

@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 from urllib.error import HTTPError
 import urllib.request
+from http.client import IncompleteRead
+import time
 from zoneinfo import ZoneInfo
 
 CALENDAR = 'https://www.bls.gov/schedule/news_release/bls.ics'
@@ -20,8 +22,20 @@ def fetch(url, payload=None):
         url, data=None if payload is None else json.dumps(payload).encode('utf8'),
         headers={'User-Agent': 'Mozilla/5.0 (ISMI dashboard; public BLS data)',
                  'Content-Type': 'application/json'})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read()
+    # The BLS API POST is a read-only data query. Never send its key to a mirror.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read()
+        except (OSError, IncompleteRead) as exc:
+            if isinstance(exc, HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            if attempt == 2:
+                raise
+            if attempt == 1 and payload is None and url.startswith('https://downloadt.bls.gov/'):
+                request = urllib.request.Request(url.replace('https://downloadt.bls.gov/', 'https://download.bls.gov/', 1),
+                                                 headers=request.headers)
+            time.sleep(2 ** attempt)
 
 
 def parse_releases(text):
