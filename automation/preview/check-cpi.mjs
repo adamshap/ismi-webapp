@@ -17,16 +17,25 @@ try {
     const mobile = width < 600;
     const context = await browser.newContext({
       viewport: {width, height: 850}, isMobile: mobile, hasTouch: mobile, acceptDownloads: true,
+      timezoneId: mobile ? 'America/Los_Angeles' : 'Asia/Tokyo', serviceWorkers: 'block',
     });
+    await context.addInitScript(() => localStorage.setItem('skipgc', 't'));
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
-      if (url.hostname === 'gc.zgo.at' || url.hostname.includes('goatcounter')) return route.abort();
+      if (/(^|\.)(gc\.zgo\.at|goatcounter\.com)\.?$/i.test(url.hostname)) {
+        // Block analytics locally, including subdomains, without triggering a failed script load.
+        return route.fulfill({status: 200, contentType: 'text/javascript', body: ''});
+      }
       if (!staged) return route.continue();
       const deps = '/node_modules/';
       const dep = url.pathname.endsWith('/chart.umd.min.js') ? 'chart.js/dist/chart.umd.js' :
         url.pathname.endsWith('/chartjs-adapter-date-fns.bundle.min.js') ?
           'chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js' : null;
       if (dep) return route.fulfill({path: directory + deps + dep, contentType: 'text/javascript'});
+      if (url.pathname.endsWith('/assets/dashboard-shell.css')) {
+        // Standalone packages do not include the shared navigation stylesheet.
+        return route.fulfill({contentType: 'text/css', body: ''});
+      }
       if (url.origin !== origin) return route.abort();
       try {
         const file = path.join(staged, url.pathname);
@@ -40,6 +49,8 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    page.on('requestfailed', request => errors.push(request.url()));
     await page.addInitScript(() => {
       const fillText = CanvasRenderingContext2D.prototype.fillText;
       window.basketMarkerDraws = 0;
@@ -92,14 +103,93 @@ try {
     await page.locator('#compare-series-select').selectOption('_cpig');
     assert.ok(await page.evaluate(() => Chart.getChart('timeSeriesChart').data.datasets
       .some(series => series.label.includes('CPI Goods') && series.data.some(point => point.x === '2010-01' && Number.isFinite(point.y)))));
-    if (mobile) await page.locator('#mobileToggle').click();
-    const exportPath = page.waitForEvent('download');
-    await page.getByRole('button', {name: 'Chart data (CSV)'}).click();
-    const content = await readFile(await (await exportPath).path(), 'utf8');
+    async function downloadView() {
+      const exportPath = page.waitForEvent('download');
+      await page.getByRole('button', {name: 'Chart data (CSV)'}).click();
+      return readFile(await (await exportPath).path(), 'utf8');
+    }
+    const content = await downloadView();
     assert.match(content.split('\n')[0], /ismi_fine_services_ar1_k3/);
     assert.match(content.split('\n')[0], /ismi_fine_goods_ar1_k3/);
     assert.match(content.split('\n')[1], /^2010-01,/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('skipgc')), 't');
+    await page.locator('#reset-btn').click();
+    const primary = page.locator('#inflation-series-select');
+    const toggle = page.locator('#compare-series-toggle');
+    const secondary = page.locator('#compare-series-select');
+    const display = page.locator('#series-select');
+    const preset = name => page.getByRole('button', {name, exact: true}).click();
+    await preset('1Y');
+    const point = await page.evaluate(() => {
+      const chart = Chart.getChart('timeSeriesChart');
+      const values = chart.data.datasets[0].data;
+      const i = values.findLastIndex(p => Number.isFinite(p.y));
+      const bar = chart.getDatasetMeta(0).data[i];
+      return {month: values[i].x, position: {x: bar.x, y: (bar.y + bar.base) / 2}};
+    });
+    const canvas = page.locator('#timeSeriesChart');
+    if (mobile) await canvas.tap({position: point.position});
+    else await canvas.hover({position: point.position});
+    await page.waitForFunction(() => Chart.getChart('timeSeriesChart').tooltip.opacity > 0);
+    const expectedMonth = new Date(point.month + '-01T00:00Z').toLocaleDateString('en-US',
+      {month: 'short', year: 'numeric', timeZone: 'UTC'});
+    assert.equal(await page.evaluate(() => Chart.getChart('timeSeriesChart').tooltip.title[0]), expectedMonth);
+
+    await toggle.check();
+    assert.equal(await secondary.inputValue(), '_c');
+    assert.ok(await secondary.locator('option[value=""]').isDisabled());
+    await primary.selectOption('_c');
+    assert.equal(await secondary.inputValue(), '', 'Headline PCE is a valid comparison for Core');
+    assert.deepEqual(await page.evaluate(() => Chart.getChart('timeSeriesChart').data.datasets.map(d => d.label)),
+      ['ISMI - Core', 'ISMI - Headline']);
+    await primary.selectOption('');
+    await secondary.selectOption('_cpis');
+    await preset('10Y');
+    assert.ok(await page.locator('#basketChangeNote').isVisible());
+    await display.selectOption('components_only');
+    assert.ok(await toggle.isDisabled() && !await toggle.isChecked() && await secondary.isDisabled());
+    assert.ok(await page.locator('#basketChangeNote').isHidden());
+    assert.equal(await canvas.getAttribute('aria-describedby'), null);
+    assert.equal(await page.evaluate(() => Chart.getChart('timeSeriesChart').options.plugins.basketChangeMarker), false);
+    assert.doesNotMatch((await downloadView()).split('\n')[0], /ismi_fine_/);
+    await display.selectOption('diff');
+    assert.ok(await toggle.isEnabled() && !await toggle.isChecked());
+
+    await primary.selectOption('_cpic');
+    await page.locator('#ar-select').selectOption('12');
+    await preset('1Y');
+    for (const k of ['3', '4']) {
+      await page.locator('#k-select').selectOption(k);
+      const actual = await page.evaluate(k => {
+        const cols = ['', '_positive', '_negative'].map(s => `ismi_fine_core${s}_ar12_k${k}`);
+        const latest = cpiSnapshot.rows.findLast(row => cols.every(c => Number.isFinite(row[c])));
+        const values = Chart.getChart('timeSeriesChart').data.datasets[0].data;
+        const source = cpiSnapshot.rows.slice(-12).map(row => [row.date, row[cols[0]] ?? null]);
+        return {date: latest.date, through: cpiSnapshot.data_through,
+          source, plotted: values.map(v => [v.x, Number.isFinite(v.y) ? v.y : null]),
+          cards: cols.map(c => latest[c].toFixed(3)), empty: source.every(([, value]) => value === null),
+          months: values.length, end: values.at(-1).x};
+      }, k);
+      assert.equal(actual.months, 12);
+      assert.deepEqual(actual.plotted, actual.source, 'Missing observations must stay missing');
+      assert.equal(actual.end, actual.through);
+      assert.deepEqual(await page.locator('.stat-value').allTextContents(), actual.cards);
+      const stale = actual.date !== actual.through;
+      assert.equal(await page.locator('#ism-label').textContent(), stale ? 'Latest ISMI' : 'Current ISMI');
+      assert.equal(await page.locator('#statsCoverage').isVisible(), stale);
+      if (stale) {
+        const asOf = new Date(actual.date + '-01T00:00Z').toLocaleDateString('en-US',
+          {month: 'long', year: 'numeric', timeZone: 'UTC'});
+        assert.ok((await page.locator('#statsCoverage').textContent()).includes(asOf));
+      }
+      assert.equal(await page.locator('#rangeNotice').isVisible(), actual.empty);
+    }
+    await page.locator('#k-select').selectOption('3');
+    await page.locator('#ar-select').selectOption('1');
+    assert.equal(await page.locator('#ism-label').textContent(), 'Current ISMI');
+    assert.ok(await page.locator('#statsCoverage').isHidden() && await page.locator('#rangeNotice').isHidden());
     assert.deepEqual(errors, []);
+    console.log(`${width}px tooltip month, distinct comparisons, components-only CSV and dated coverage passed`);
     await context.close();
   }
 } finally {

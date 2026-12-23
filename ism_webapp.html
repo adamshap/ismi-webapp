@@ -54,6 +54,7 @@
         .chart-basket-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
         .charts { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
         .stats-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: transparent; border-radius: 0; padding: 15px 0; }
+        .stats-coverage { grid-column: 1 / -1; margin: 10px 0 0; padding: 0 22px; font-size: 13px; line-height: 1.45; }
         .stat-box { padding: 0 22px; display: grid; grid-template-rows: 1fr auto; gap: 5px; }
         .stat-box + .stat-box { border-left: 1px solid var(--line); }
         .stat-label { font-size: 13px; line-height: 1.35; color: var(--muted); }
@@ -155,6 +156,7 @@
             .description { font-size: 14px; margin: 12px 0 16px; }
             .charts { gap: 14px; }
             .stats-container { padding: 12px 0; }
+            .stats-coverage { padding: 0 12px; }
             .stat-box { padding: 0 12px; gap: 7px; }
             .stat-label { font-size: 12px; min-height: 2.7em; }
             .stat-value { font-size: 23px; }
@@ -243,7 +245,7 @@
             <main class="charts">
                 <div class="stats-container">
                     <div class="stat-box">
-                        <div class="stat-label">Current ISMI</div>
+                        <div class="stat-label" id="ism-label">Current ISMI</div>
                         <div class="stat-value" id="current-ism">--</div>
                     </div>
                     <div class="stat-box">
@@ -254,6 +256,7 @@
                         <div class="stat-label">Negative Momentum</div>
                         <div class="stat-value" id="current-neg">--</div>
                     </div>
+                    <p id="statsCoverage" class="stats-coverage" role="status" hidden></p>
                 </div>
 
             <aside class="controls-section collapsed" id="controlsPanel">
@@ -404,6 +407,7 @@
             </div>
 
             </div><!-- chart toolbar -->
+            <p id="rangeNotice" role="status" hidden></p>
             <div class="chart-wrapper">
                 <canvas id="timeSeriesChart" role="img" aria-label="ISMI over the selected date range"></canvas>
             </div>
@@ -515,18 +519,19 @@
         }
 
         // Compare series toggle
-        function toggleCompareSeriesDropdown() {
+        function syncComparisonControls() {
+            const primary = document.getElementById('inflation-series-select').value;
+            const componentsOnly = document.getElementById('series-select').value === 'components_only';
             const checkbox = document.getElementById('compare-series-toggle');
-            const dropdown = document.getElementById('compare-series-dropdown');
-
-            if (checkbox.checked) {
-                dropdown.classList.remove('hidden');
-            } else {
-                dropdown.classList.add('hidden');
-                // Reset the comparison selection when unchecked
-                document.getElementById('compare-series-select').value = '';
+            const select = document.getElementById('compare-series-select');
+            checkbox.disabled = componentsOnly;
+            if (componentsOnly) checkbox.checked = false;
+            select.disabled = !checkbox.checked;
+            document.getElementById('compare-series-dropdown').classList.toggle('hidden', !checkbox.checked);
+            for (const option of select.options) option.disabled = option.value === primary;
+            if (!checkbox.checked || select.value === primary) {
+                select.value = Array.from(select.options).find(option => !option.disabled).value;
             }
-            updateCharts();
         }
 
         // Change disclosure state only when crossing the responsive breakpoint.
@@ -684,10 +689,7 @@
             const isCpi = Boolean(cpiGroup(document.getElementById('inflation-series-select').value));
             const latest = isCpi ? cpiSnapshot?.data_through : (pceThrough || allData.at(-1).date);
             if (!latest) return;
-            const month = new Date(`${latest}-01T12:00:00Z`).toLocaleDateString('en-US', {
-                month: 'long', year: 'numeric', timeZone: 'UTC'
-            });
-            document.getElementById('dataThrough').textContent = `Data through ${month}`;
+            document.getElementById('dataThrough').textContent = `Data through ${formatMonth(latest)}`;
             document.getElementById('dataUpdate').hidden = false;
             try {
                 let releaseDate = null;
@@ -715,6 +717,12 @@
             } catch (error) {
                 console.warn('Release date is unavailable; data coverage is shown from the CSV.');
             }
+        }
+
+        function formatMonth(month, style = 'long') {
+            return new Date(`${month}-01T12:00:00Z`).toLocaleDateString('en-US', {
+                month: style, year: 'numeric', timeZone: 'UTC'
+            });
         }
 
         function updateDateDisplays() {
@@ -754,8 +762,14 @@
             const inflationSeries = document.getElementById('inflation-series-select').value;
             const seriesName = seriesMap[inflationSeries];
             const group = cpiGroup(inflationSeries);
+            // The empty string is a valid selection (Headline PCE). Only null means no comparison.
+            const other = document.getElementById('compare-series-select').value;
+            const compareSeries = document.getElementById('compare-series-toggle').checked &&
+                document.getElementById('series-select').value !== 'components_only' &&
+                other !== inflationSeries ? other : null;
             return {
-                ar, k, inflationSeries, seriesName,
+                ar, k, inflationSeries, seriesName, compareSeries,
+                compareDiffCol: compareSeries === null ? null : `ismi_${seriesMap[compareSeries]}_ar${ar}_k${k}`,
                 annualCol: group ? `cpi_yoy_${group}` : 'pce_yoy',
                 posCol: `ismi_${seriesName}_positive_ar${ar}_k${k}`,
                 negCol: `ismi_${seriesName}_negative_ar${ar}_k${k}`,
@@ -773,11 +787,10 @@
         }
 
         function latestChartMonth() {
-            const selected = document.getElementById('inflation-series-select').value;
-            const other = document.getElementById('compare-series-toggle').checked ?
-                document.getElementById('compare-series-select').value : selected;
+            const { inflationSeries, compareSeries } = getCurrentColumns();
             const endpoint = key => cpiGroup(key) ? cpiSnapshot?.data_through : pceThrough;
-            const through = [endpoint(selected), endpoint(other)].filter(Boolean).sort().at(-1);
+            const through = [inflationSeries, compareSeries].filter(key => key !== null)
+                .map(endpoint).filter(Boolean).sort().at(-1);
             const index = allData.findLastIndex(row => row.date === through);
             return index < 0 ? allData.length - 1 : index;
         }
@@ -787,18 +800,17 @@
         //   'none'    → snap (used for date-range changes, where point count differs and tweening looks off)
         function updateTimeSeriesChart(updateMode) {
             if (allData.length === 0) return;
-            const { ar, k, inflationSeries, posCol, negCol, diffCol, annualCol } = getCurrentColumns();
+            const { ar, k, inflationSeries, posCol, negCol, diffCol, annualCol, compareSeries, compareDiffCol } = getCurrentColumns();
             const annualLabel = annualCol === 'pce_yoy' ? 'PCE Inflation' : `${seriesLabels[inflationSeries]} Inflation`;
             document.querySelector('label[for="show-pce"]').textContent = `Show YoY ${annualLabel}`;
             const series = document.getElementById('series-select').value;
             const showPCE = document.getElementById('show-pce').checked;
-            const compareSeriesToggle = document.getElementById('compare-series-toggle').checked;
-            const compareSeries = document.getElementById('compare-series-select').value;
-            const cpiSeries = [inflationSeries, compareSeriesToggle ? compareSeries : ''].filter(cpiGroup);
+            const cpiSeries = [inflationSeries, compareSeries].filter(cpiGroup);
             const basketChange = cpiSeries.length ? cpiSnapshot?.basket_change : null;
             const note = document.getElementById('basketChangeNote');
             note.hidden = !basketChange;
-            if (basketChange) {
+            if (!basketChange) note.textContent = '';
+            else {
                 const changes = [...new Set(cpiSeries)].map(key => {
                     const [before, after] = basketChange[cpiGroup(key)];
                     return `${seriesLabels[key]} went from ${before} to ${after} categories.`;
@@ -806,8 +818,6 @@
                 note.textContent = 'CPI basket changed in May 2018. ' + changes.join(' ');
             }
             const canvas = document.getElementById('timeSeriesChart');
-            if (basketChange) canvas.setAttribute('aria-describedby', note.id);
-            else canvas.removeAttribute('aria-describedby');
 
             // Update chart title — baseline = headline + AR(1) + k=3
             const titleParts = [seriesLabels[inflationSeries] || 'Headline'];
@@ -821,14 +831,7 @@
 
             // Legend is only useful when there are multiple lines to distinguish; the
             // lone ISMI view identifies its series via the chart title instead.
-            const showLegend = compareSeriesToggle || series === 'components' || series === 'components_only' || showPCE;
-
-            let compareDiffCol = null;
-            let compareIsmi = null;
-            if (compareSeriesToggle) {
-                const compareSeriesName = seriesMap[compareSeries];
-                compareDiffCol = `ismi_${compareSeriesName}_ar${ar}_k${k}`;
-            }
+            const showLegend = compareSeries !== null || series === 'components' || series === 'components_only' || showPCE;
 
             // Get filtered data for time series
             const timeseriesData = allData.slice(timeseriesStartIdx, timeseriesEndIdx + 1);
@@ -838,9 +841,23 @@
             const ismiNeg = timeseriesData.map(d => parseFloat(d[negCol]));
             const pce = timeseriesData.map(d => parseFloat(d[annualCol]));
 
-            if (compareDiffCol) {
-                compareIsmi = timeseriesData.map(d => parseFloat(d[compareDiffCol]));
+            const compareIsmi = compareDiffCol ? timeseriesData.map(d => parseFloat(d[compareDiffCol])) : null;
+
+            // Keep the requested dates even if only an overlay has observations in this window.
+            const hasPrimary = series === 'components_only'
+                ? ismiPos.some(Number.isFinite) || ismiNeg.some(Number.isFinite)
+                : ismi.some(Number.isFinite);
+            const rangeNotice = document.getElementById('rangeNotice');
+            rangeNotice.hidden = hasPrimary;
+            if (!hasPrimary) {
+                const period = dates.length > 1
+                    ? `from ${formatMonth(dates[0])} through ${formatMonth(dates.at(-1))}`
+                    : dates.length ? `for ${formatMonth(dates[0])}` : 'in this date range';
+                rangeNotice.textContent = `No ${seriesLabels[inflationSeries]} ISMI readings ${period}.`;
             }
+            const descriptions = [rangeNotice, note].filter(el => !el.hidden).map(el => el.id);
+            if (descriptions.length) canvas.setAttribute('aria-describedby', descriptions.join(' '));
+            else canvas.removeAttribute('aria-describedby');
 
             // Time series chart datasets
             const datasets = [];
@@ -902,7 +919,7 @@
                     pointHoverRadius: 4
                 });
 
-                if (compareSeriesToggle && compareIsmi) {
+                if (compareIsmi) {
                     datasets.push({
                         label: `ISMI - ${seriesLabels[compareSeries]}`,
                         data: dates.map((date, i) => ({ x: date, y: compareIsmi[i] })),
@@ -987,7 +1004,7 @@
                     });
                 }
 
-                if (compareSeriesToggle && compareIsmi) {
+                if (compareIsmi) {
                     datasets.push({
                         type: 'line',
                         label: `ISMI - ${seriesLabels[compareSeries]}`,
@@ -1048,11 +1065,8 @@
                         tooltip: {
                             callbacks: {
                                 title: function(context) {
-                                    // Format as "MMM YYYY". CSV dates are parsed as UTC-midnight
-                                    // of the 1st; formatting in local time drops the month by one
-                                    // for negative-UTC users, so pin the format to UTC.
-                                    const date = new Date(context[0].parsed.x);
-                                    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+                                    // The time adapter parses a month at local midnight, which can be the previous UTC day.
+                                    return formatMonth(context[0].raw.x, 'short');
                                 },
                                 label: function(context) {
                                     let label = context.dataset.label || '';
@@ -1158,16 +1172,20 @@
         }
 
         function updateStats() {
-            const { posCol, negCol, diffCol } = getCurrentColumns();
-            // Not every (AR, k, series) combo has values in the newest CSV row —
-            // walk back until each column has a real number so we don't render "NaN".
-            const fmt = (col) => {
-                for (let i = allData.length - 1; i >= 0; i--) {
-                    const v = parseFloat(allData[i][col]);
-                    if (!isNaN(v)) return v.toFixed(3);
-                }
-                return '—';
-            };
+            const { ar, k, inflationSeries, posCol, negCol, diffCol } = getCurrentColumns();
+            const through = cpiGroup(inflationSeries) ? cpiSnapshot?.data_through : pceThrough;
+            // A single observation must support all three cards, including genuine zero values.
+            const row = allData.findLast(d => d.date <= through &&
+                [diffCol, posCol, negCol].every(col => Number.isFinite(parseFloat(d[col]))));
+            const current = row && row.date === through;
+            document.getElementById('ism-label').textContent = current ? 'Current ISMI' : row ? 'Latest ISMI' : 'ISMI';
+            const coverage = document.getElementById('statsCoverage');
+            const spec = `${seriesLabels[inflationSeries]} (AR(${ar}), k=${k})`;
+            coverage.hidden = Boolean(current);
+            coverage.textContent = current ? '' : row
+                ? `The latest complete readings for ${spec} are from ${formatMonth(row.date)}.`
+                : `No complete readings are available for ${spec}.`;
+            const fmt = col => row ? parseFloat(row[col]).toFixed(3) : '—';
             document.getElementById('current-ism').textContent = fmt(diffCol);
             document.getElementById('current-pos').textContent = fmt(posCol);
             document.getElementById('current-neg').textContent = fmt(negCol);
@@ -1182,8 +1200,6 @@
             document.getElementById('series-select').value = 'diff';  // ISMI only
             document.getElementById('show-pce').checked = false;  // PCE off
             document.getElementById('compare-series-toggle').checked = false;  // Comparison off
-            document.getElementById('compare-series-select').value = '';  // Reset to Headline
-            document.getElementById('compare-series-dropdown').classList.add('hidden');  // Hide dropdown
 
             chartType = 'bar';
             document.querySelectorAll('.chart-type-toggle button').forEach(button => {
@@ -1207,24 +1223,23 @@
         // Event listeners for controls
         document.getElementById('k-select').addEventListener('change', updateCharts);
         document.getElementById('ar-select').addEventListener('change', updateCharts);
-        document.getElementById('inflation-series-select').addEventListener('change', () => {
+        function updateComparison() {
+            syncComparisonControls();
             applyActiveDatePreset();
             updateCharts();
+        }
+        document.getElementById('inflation-series-select').addEventListener('change', () => {
+            updateComparison();
             updateDataStatus();
         });
         document.getElementById('series-select').addEventListener('change', () => {
             syncChartTypeAvailability();
+            applyActiveDatePreset();
             updateCharts();
         });
         document.getElementById('show-pce').addEventListener('change', updateCharts);
-        document.getElementById('compare-series-toggle').addEventListener('change', () => {
-            toggleCompareSeriesDropdown();
-            applyActiveDatePreset();
-        });
-        document.getElementById('compare-series-select').addEventListener('change', () => {
-            applyActiveDatePreset();
-            updateCharts();
-        });
+        document.getElementById('compare-series-toggle').addEventListener('change', updateComparison);
+        document.getElementById('compare-series-select').addEventListener('change', updateComparison);
         document.getElementById('reset-btn').addEventListener('click', resetToBaseline);
         document.getElementById('advanced-toggle').addEventListener('click', toggleAdvanced);
 
@@ -1248,7 +1263,7 @@
                 return;
             }
 
-            const { ar, k, posCol, negCol, diffCol, annualCol } = getCurrentColumns();
+            const { ar, k, posCol, negCol, diffCol, annualCol, compareDiffCol } = getCurrentColumns();
             const showPCE = document.getElementById('show-pce').checked;
 
             // Get filtered data based on current selections
@@ -1257,11 +1272,7 @@
             const columns = ['date'];
             if (showPCE) columns.push(annualCol);
             columns.push(diffCol, posCol, negCol);
-            if (document.getElementById('compare-series-toggle').checked) {
-                const other = seriesMap[document.getElementById('compare-series-select').value];
-                const comparison = `ismi_${other}_ar${ar}_k${k}`;
-                if (!columns.includes(comparison)) columns.push(comparison);
-            }
+            if (compareDiffCol) columns.push(compareDiffCol);
 
             const startDate = filteredData[0]?.date || 'start';
             const endDate = filteredData[filteredData.length - 1]?.date || 'end';
@@ -1302,6 +1313,7 @@
         // "Components Only" has no net ISMI value, so Bar makes no sense there:
         // disable the Bar toggle (and snap back to Line if it was active).
         function syncChartTypeAvailability() {
+            syncComparisonControls();
             const series = document.getElementById('series-select').value;
             const barBtn = document.querySelector('.chart-type-toggle button[data-type="bar"]');
             if (!barBtn) return;
