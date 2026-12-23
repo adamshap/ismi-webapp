@@ -1,0 +1,111 @@
+name: Release clock
+run-name: ${{ inputs.slot && format('Release {0} ET', inputs.slot) || 'Arm upcoming release windows' }}
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-clock.yml', '.github/release_clock.py']
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Scheduled Eastern release slot, blank to arm upcoming windows
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: release-clock-${{ inputs.slot || 'arm' }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'adamshap' && (github.event.repository.name == 'data-dashboard' || vars.BEA_AUTO_UPDATE_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      blocks: ${{ steps.plan.outputs.blocks }}
+      hours: ${{ steps.plan.outputs.hours }}
+      quarters: ${{ steps.plan.outputs.quarters }}
+      minutes: ${{ steps.plan.outputs.minutes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/release_clock.py
+            /.github/test_release_clock.py
+          sparse-checkout-cone-mode: false
+      - run: python .github/test_release_clock.py
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ inputs.slot }}
+        run: python .github/release_clock.py
+  blocks:
+    needs: [plan]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.blocks != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    environment:
+      name: ${{ needs.plan.outputs.blocks }}
+      deployment: false
+    steps:
+      - run: echo 'Release timer elapsed'
+  hours:
+    needs: [plan, blocks]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.hours != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    environment:
+      name: ${{ needs.plan.outputs.hours }}
+      deployment: false
+    steps:
+      - run: echo 'Release timer elapsed'
+  quarters:
+    needs: [plan, blocks, hours]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.quarters != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    environment:
+      name: ${{ needs.plan.outputs.quarters }}
+      deployment: false
+    steps:
+      - run: echo 'Release timer elapsed'
+  minutes:
+    needs: [plan, blocks, hours, quarters]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.minutes != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    environment:
+      name: ${{ needs.plan.outputs.minutes }}
+      deployment: false
+    steps:
+      - run: echo 'Release timer elapsed'
+  start:
+    needs: [plan, blocks, hours, quarters, minutes]
+    if: ${{ !cancelled() && !failure() && needs.plan.result == 'success' && inputs.slot != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: /.github/release_clock.py
+          sparse-checkout-cone-mode: false
+      - name: Start source refreshes at the Eastern release window
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ inputs.slot }}
+          FIRE: 'true'
+        run: python .github/release_clock.py

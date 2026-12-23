@@ -71,7 +71,7 @@ def published_month():
 
 
 def check(latest, now, releases, probe=published_month):
-    due = max((row for row in releases if row[1] + timedelta(minutes=1) <= now), default=None)
+    due = max((row for row in releases if row[1] <= now), default=None)
     if due and due[0] > latest and any(when > now for _, when in releases):
         return due
     # Confirm the actual reference month with the official series if the

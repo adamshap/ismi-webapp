@@ -43,13 +43,15 @@ jobs:
     uses: ./.github/workflows/update-cpi-ismi.yml
     secrets: inherit
   calculate:
-    if: github.event_name == 'workflow_dispatch' || vars.BEA_AUTO_UPDATE_ENABLED == 'true'
+    # Calendar-following dispatches include the automated release clock.
+    if: vars.BEA_AUTO_UPDATE_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && (!inputs.follow_calendar || inputs.mode == 'validate'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: write
     outputs:
       data_changed: ${{ steps.update.outputs.data_changed }}
+      republish: ${{ steps.publication.outputs.republish }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -68,6 +70,10 @@ jobs:
           args=()
           if [ "$FOLLOW_CALENDAR" != 'true' ]; then args+=(--bypass); fi
           python automation/release_calendar.py "${args[@]}"
+      - name: Check for a committed BEA release missing from Pages
+        id: publication
+        if: steps.calendar.outputs.run_update == 'false' && vars.BEA_AUTO_UPDATE_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'update')
+        run: python automation/bea_publication.py
       - if: steps.calendar.outputs.run_update == 'true'
         run: python -m pip install -r automation/requirements.txt
       - name: Verify calculation against fixed Stata reference
@@ -110,7 +116,9 @@ jobs:
           if-no-files-found: ignore
   publish:
     needs: calculate
-    if: needs.calculate.outputs.data_changed == 'true' && (github.event_name == 'schedule' || inputs.mode != 'validate')
+    if: >-
+      (needs.calculate.outputs.data_changed == 'true' || needs.calculate.outputs.republish == 'true') &&
+      (github.event_name != 'workflow_dispatch' || inputs.mode != 'validate')
     permissions:
       actions: read
       contents: read
