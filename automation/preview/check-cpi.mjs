@@ -20,6 +20,8 @@ try {
       timezoneId: mobile ? 'America/Los_Angeles' : 'Asia/Tokyo', serviceWorkers: 'block',
     });
     await context.addInitScript(() => localStorage.setItem('skipgc', 't'));
+    let resume;
+    const gate = new Promise(resolve => { resume = resolve; });
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (/(^|\.)(gc\.zgo\.at|goatcounter\.com)\.?$/i.test(url.hostname)) {
@@ -27,6 +29,7 @@ try {
         return route.fulfill({status: 200, contentType: 'text/javascript', body: ''});
       }
       if (!staged) return route.continue();
+      if (/\/(ism_data\.csv|cpi-ismi\.json)$/.test(url.pathname)) await gate;
       const deps = '/node_modules/';
       const dep = url.pathname.endsWith('/chart.umd.min.js') ? 'chart.js/dist/chart.umd.js' :
         url.pathname.endsWith('/chartjs-adapter-date-fns.bundle.min.js') ?
@@ -59,9 +62,25 @@ try {
         return fillText.call(this, text, ...args);
       };
     });
-    await page.goto(base + 'ism_webapp.html?smoke=' + Date.now());
+    await page.goto(base + 'ism_webapp.html?smoke=' + Date.now(), {waitUntil: 'domcontentloaded'});
+    if (staged) {
+      // Neither full history should block viewing or changing the headline range.
+      try {
+        await page.waitForFunction(() => headlineOnly &&
+          Chart.getChart('timeSeriesChart')?.data.datasets[0].data.length === 60, null, {timeout});
+        assert.ok(await page.locator('#inflation-series-select').isDisabled());
+        await page.getByRole('button', {name:'1Y', exact:true}).click();
+      } finally {
+        resume();
+      }
+    }
     await page.waitForFunction(() => cpiSnapshot?.rows[0]?.date === '2010-01' &&
       cpiSnapshot?.basket_change?.services?.[1] === 18, null, {timeout});
+    if (staged) {
+      assert.ok(await page.locator('#inflation-series-select').isEnabled());
+      assert.equal(await page.evaluate(() => Chart.getChart('timeSeriesChart').data.datasets[0].data.length), 12);
+      await page.getByRole('button', {name:'5Y', exact:true}).click();
+    }
     if (mobile) await page.locator('#mobileToggle').click();
     for (const [selector, label, group, counts] of [
       ['_cpi', 'Headline CPI', 'headline', '104 to 114'],

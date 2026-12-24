@@ -39,9 +39,10 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
-  browser = await chromium.launch({headless:true});
+  browser = await chromium.launch({headless:true, channel: process.env.PLAYWRIGHT_CHANNEL});
   const context = await browser.newContext({viewport:{width:1200,height:630},deviceScaleFactor:1,
     locale:'en-US',timezoneId:'UTC',colorScheme:'light',reducedMotion:'reduce'});
+  await context.addInitScript(() => localStorage.setItem('skipgc', 't'));
   // All chart libraries and data are local. Never send analytics or load a
   // different data release from the live dashboard during image generation.
   await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
@@ -49,7 +50,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin + '/__preview.html');
-  await page.waitForFunction(id => typeof Chart !== 'undefined' && Chart.getChart(id)?.data.datasets.some(d => d.data.length), config.chartId, {timeout:30000});
+  await page.waitForFunction(id => !headlineOnly && typeof Chart !== 'undefined' && Chart.getChart(id)?.data.datasets.some(d => d.data.length), config.chartId, {timeout:30000});
   const chartInfo = await page.evaluate(async ({id, expected}) => {
     setDateRange(5);
     const chart = Chart.getChart(id);

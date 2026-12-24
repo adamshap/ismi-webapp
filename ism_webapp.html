@@ -30,8 +30,12 @@
     <!-- Inline SVG favicon: SF Fed navy square with pos/neg bars around a midline -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23004C97'/><rect x='10' y='30' width='6' height='16' fill='%23FF8C8C'/><rect x='20' y='18' width='6' height='14' fill='%23FAEBD2'/><rect x='30' y='30' width='6' height='18' fill='%23FF8C8C'/><rect x='40' y='14' width='6' height='18' fill='%23FAEBD2'/><rect x='50' y='30' width='6' height='10' fill='%23FF8C8C'/><rect x='8' y='31' width='50' height='2' fill='%23FAEBD2' opacity='0.6'/></svg>">
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script>
+        // Start the freshness check in parallel with the deferred chart libraries.
+        window.ismiFirstCheck = fetch(`data-manifest.json?v=${Date.now()}`, {cache: 'no-store'}).catch(() => null);
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
     <script data-goatcounter="https://ismi.goatcounter.com/count"
             async src="//gc.zgo.at/count.js"></script>
     <link rel="stylesheet" href="https://adamshap.github.io/data-dashboard/assets/dashboard-shell.css">
@@ -444,6 +448,7 @@
         <p>This dashboard does not represent the views of the Federal Reserve Bank of San Francisco or the Federal Reserve System.</p>
     </footer>
 
+    <script type="application/json" id="published-headline"></script>
     <script>
         // Every deployment publishes data under content-versioned URLs. Only the
         // small manifest is polled; CSVs are fetched again when the release changes.
@@ -455,9 +460,10 @@
         let refreshInProgress = false;
         let lastDataCheck = 0;
         let lastLoadedCsvText = '';
+        let headlineOnly = false;
 
-        async function readPublishedDataRelease() {
-            const response = await fetch(`data-manifest.json?v=${Date.now()}`, {cache: 'no-store'});
+        async function readPublishedDataRelease(firstCheck) {
+            const response = await firstCheck || await fetch(`data-manifest.json?v=${Date.now()}`, {cache: 'no-store'});
             if (response.status === 404) return null; // Unpackaged local previews.
             if (!response.ok) throw new Error('Data release check failed.');
             const release = await response.json();
@@ -482,7 +488,8 @@
         }
 
         async function fetchDataText(name, release) {
-            const response = await fetch(dataFileUrl(name, release), {cache: 'no-store'});
+            // Only versioned files are immutable. Keep manifest and unversioned previews fresh.
+            const response = await fetch(dataFileUrl(name, release), {cache: release ? 'default' : 'no-store'});
             if (!response.ok) throw new Error(`Unable to load ${name}.`);
             return response.text();
         }
@@ -524,7 +531,7 @@
             const componentsOnly = document.getElementById('series-select').value === 'components_only';
             const checkbox = document.getElementById('compare-series-toggle');
             const select = document.getElementById('compare-series-select');
-            checkbox.disabled = componentsOnly;
+            checkbox.disabled = componentsOnly || headlineOnly;
             if (componentsOnly) checkbox.checked = false;
             select.disabled = !checkbox.checked;
             document.getElementById('compare-series-dropdown').classList.toggle('hidden', !checkbox.checked);
@@ -592,18 +599,54 @@
                 ctx.restore();
             }
         };
-        if (typeof Chart !== 'undefined') Chart.register(basketChangeMarker);
+        // A release-matched, four-column slice supports the default chart,
+        // date presets, statistics and exports while the other series load.
+        function setHeadlineOnly(loading) {
+            headlineOnly = loading;
+            for (const id of ['inflation-series-select', 'ar-select', 'k-select']) {
+                const control = document.getElementById(id);
+                control.disabled = loading;
+                if (loading) control.setAttribute('aria-busy', 'true');
+                else control.removeAttribute('aria-busy');
+            }
+        }
 
-        async function loadData(force = false) {
+        function showPublishedHeadline(release) {
+            const node = document.getElementById('published-headline');
+            if (!release || !node?.textContent) return false;
+            const { ar, k, inflationSeries, compareSeries, diffCol, posCol, negCol, annualCol } = getCurrentColumns();
+            if (ar !== '1' || k !== '3' || inflationSeries !== '' || compareSeries !== null) return false;
+            const start = JSON.parse(node.textContent);
+            if (start.version !== release.version || !Array.isArray(start.rows) || !start.rows.length) return false;
+            const rows = start.rows.map(([date, net, pos, neg, annual]) => ({
+                date, [diffCol]: net, [posCol]: pos, [negCol]: neg, [annualCol]: annual
+            }));
+            if (rows.some((r, i) => !/^\d{4}-\d{2}$/.test(r.date) || (i && rows[i - 1].date >= r.date))) return false;
+            allData = rows;
+            activeDataRelease = release;
+            pceThrough = rows.at(-1).date;
+            setHeadlineOnly(true);
+            syncChartTypeAvailability();
+            document.getElementById('timeseries-start-slider').max = rows.length - 1;
+            document.getElementById('timeseries-end-slider').max = rows.length - 1;
+            setDateRange(5);
+            updateStats();
+            document.getElementById('dataThrough').textContent = `Data through ${formatMonth(pceThrough)}`;
+            document.getElementById('dataUpdate').hidden = false;
+            return true;
+        }
+
+        async function loadData(force = false, firstCheck) {
             if (refreshInProgress || sharingChart || (!force && document.visibilityState === 'hidden')) return;
             if (!force && Date.now() - lastDataCheck < 10_000) return;
             refreshInProgress = true;
             lastDataCheck = Date.now();
-            const initial = allData.length === 0;
+            let initial = allData.length === 0;
             try {
-                const release = await readPublishedDataRelease();
+                const release = await readPublishedDataRelease(firstCheck);
                 if (release && activeDataRelease && Date.parse(release.published_at) < Date.parse(activeDataRelease.published_at)) { setRefreshWarning(); return; }
-                if (release && activeDataRelease?.version === release.version) { setRefreshWarning(); return; }
+                if (!headlineOnly && release && activeDataRelease?.version === release.version) { setRefreshWarning(); return; }
+                if (initial && firstCheck && showPublishedHeadline(release)) initial = false;
                 const [text, cpiText] = await Promise.all([
                     fetchDataText('ism_data.csv', release),
                     release?.files[CPI_FILE] ? fetchDataText(CPI_FILE, release) : '',
@@ -641,13 +684,15 @@
                 if (!initial && candidate.at(-1).date < allData.at(-1).date) throw new Error('An older release was returned.');
                 const confirmation = release ? await readPublishedDataRelease() : null;
                 if (release && confirmation?.version !== release.version) throw new Error('The release changed while loading.');
-                if (sharingChart) return;
+                if (sharingChart && !headlineOnly) return;
 
                 const oldStart = allData[timeseriesStartIdx]?.date;
                 const oldEnd = allData[timeseriesEndIdx]?.date;
                 const wasAtLatest = initial || timeseriesEndIdx === latestChartMonth();
                 const presetText = document.querySelector('.preset-chips button.active')?.textContent.trim();
                 const preset = initial ? 5 : presetText === 'All' ? 'all' : /^\d+Y$/.test(presetText || '') ? Number(presetText.slice(0, -1)) : null;
+                const sameHeadline = headlineOnly && activeDataRelease?.version === release?.version;
+                if (headlineOnly) setHeadlineOnly(false);
                 activeDataRelease = release;
                 allData = candidate;
                 cpiSnapshot = nextCpi;
@@ -663,8 +708,10 @@
                 document.getElementById('timeseries-end-slider').value = timeseriesEndIdx;
                 updateDateDisplays();
                 syncChartTypeAvailability();
-                updateCharts();
-                if (preset !== null && wasAtLatest) setDateRange(preset);
+                if (!sameHeadline) {
+                    updateCharts();
+                    if (preset !== null && wasAtLatest) setDateRange(preset);
+                }
                 document.getElementById('dataLoadError')?.remove();
                 await updateDataStatus();
                 setRefreshWarning();
@@ -1147,6 +1194,8 @@
             } else {
                 if (timeSeriesChartInstance) timeSeriesChartInstance.destroy();
                 const timeSeriesCtx = document.getElementById('timeSeriesChart').getContext('2d');
+                // The first paint should show the actual values, not a one-second rise from zero.
+                if (!timeSeriesChartInstance) chartOptions.animation = false;
                 timeSeriesChartInstance = new Chart(timeSeriesCtx, {
                     type: desiredType,
                     data: { datasets },
@@ -1545,8 +1594,12 @@
             scheduleTimeSeriesUpdate();
         });
 
-        loadData(true);
-        startDataRefresh(() => loadData());
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof Chart !== 'undefined') Chart.register(basketChangeMarker);
+            loadData(true, window.ismiFirstCheck);
+            delete window.ismiFirstCheck;
+            startDataRefresh(() => loadData());
+        }, {once: true});
     </script>
 </body>
 </html>
