@@ -867,7 +867,7 @@
             const canvas = document.getElementById('timeSeriesChart');
 
             // Update chart title — baseline = headline + AR(1) + k=3
-            const titleParts = [seriesLabels[inflationSeries] || 'Headline'];
+            const titleParts = [document.getElementById('inflation-series-select').selectedOptions[0].textContent];
             if (ar !== '1') titleParts.push(`AR(${ar})`);
             if (k !== '3') titleParts.push(`k=${k}`);
             const baseTitle = 'ISMI';
@@ -1595,6 +1595,14 @@
         });
 
         document.addEventListener('DOMContentLoaded', () => {
+            // Apply inbound selections before the fast headline preview or a full data draw.
+            const series = new URLSearchParams(location.search).get('series');
+            const sourceSeries = new Map([['headline_pce', ''], ['core_pce', '_c'],
+                ['headline_cpi', '_cpi'], ['core_cpi', '_cpic']]);
+            if (sourceSeries.has(series)) {
+                document.getElementById('inflation-series-select').value = sourceSeries.get(series);
+                syncComparisonControls();
+            }
             if (typeof Chart !== 'undefined') Chart.register(basketChangeMarker);
             loadData(true, window.ismiFirstCheck);
             delete window.ismiFirstCheck;
