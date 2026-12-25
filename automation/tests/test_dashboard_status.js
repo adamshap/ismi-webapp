@@ -61,11 +61,29 @@ function checkTooltipReadings() {
     assert.equal(tooltip.callbacks.title([]), '', 'No title when all June readings are missing');
 }
 
+function buildDatasets(context) {
+    const build = html.slice(html.indexOf('const datasets = [];'), html.indexOf('// Build config once'));
+    return vm.runInNewContext(build + '\ndatasets', context);
+}
+
+function checkLineMarkers() {
+    const dates = ['2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
+    const [net, comparison] = buildDatasets({
+        chartType: 'line', series: 'diff', showPCE: false, dates,
+        inflationSeries: '_cpic', compareSeries: '_c', seriesLabels: {},
+        diffCol: 'net', compareDiffCol: 'comparison',
+        ismi: [0, NaN, 0.2, NaN, -0.1, 0.1, NaN],
+        compareIsmi: [0.1, 0.2, NaN, NaN, NaN, NaN, 0.3],
+    });
+    const markers = dataset => Array.from(dataset.data, (_, i) => dataset.pointRadius[i] > 0);
+    assert.deepEqual(markers(net), [true, false, true, false, false, false, false]);
+    assert.deepEqual(markers(comparison), [false, false, false, false, false, false, true]);
+}
+
 function checkVisibleCsv() {
     const columns = {ar: '1', k: '3', diffCol: 'net', posCol: 'pos', negCol: 'neg',
         annualCol: 'yoy', compareDiffCol: 'comparison'};
     const rows = [{date: '2026-05', net: 0, pos: 1, neg: -1, yoy: 2.850914, comparison: -0.023}];
-    const build = html.slice(html.indexOf('const datasets = [];'), html.indexOf('// Build config once'));
     const download = html.match(/function downloadCurrentView\(\) \{[\s\S]*?\n        \}/)[0];
     for (const [chartType, series, order] of [
         ['line', 'diff', ['net', 'comparison', 'yoy']],
@@ -79,7 +97,12 @@ function checkVisibleCsv() {
             dates: ['2026-05'], ismi: [0], ismiPos: [1], ismiNeg: [-1], pce: [2.850914],
             compareIsmi: [-0.023], allData: rows, getChartView: () => ({rows, columns}),
         });
-        const datasets = vm.runInContext(build + '\ndatasets', context);
+        const datasets = buildDatasets(context);
+        for (const dataset of datasets) {
+            const radius = dataset.pointRadius;
+            if (dataset.type === 'bar') assert.equal(radius, undefined);
+            else assert.ok((Array.isArray(radius) ? radius[0] : radius) > 0, dataset.label);
+        }
         let exported;
         context.downloadCsv = (data, keys) => { exported = Array.from(keys, key => data[0][key]); };
         context.alert = message => { exported = message; };
@@ -127,6 +150,7 @@ function checkExportCoverage() {
 (async () => {
     checkReadingDates();
     checkTooltipReadings();
+    checkLineMarkers();
     checkVisibleCsv();
     checkExportCoverage();
     let result = await render({data_through: '2026-10', bea_release_date: '2026-11-25'});

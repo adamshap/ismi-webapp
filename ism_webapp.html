@@ -940,9 +940,7 @@
                     borderWidth: 2,
                     fill: false,
                     tension: 0.1,
-                    yAxisID: 'y',
-                    pointRadius: 0,
-                    pointHoverRadius: 4
+                    yAxisID: 'y'
                 });
                 datasets.push({
                     label: 'Negative Momentum',
@@ -953,9 +951,7 @@
                     borderWidth: 2,
                     fill: false,
                     tension: 0.1,
-                    yAxisID: 'y',
-                    pointRadius: 0,
-                    pointHoverRadius: 4
+                    yAxisID: 'y'
                 });
             }
 
@@ -973,9 +969,7 @@
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.1,
-                    yAxisID: 'y',
-                    pointRadius: 0,
-                    pointHoverRadius: 4
+                    yAxisID: 'y'
                 });
 
                 if (compareIsmi) {
@@ -989,9 +983,7 @@
                         borderDash: [8, 4],
                         fill: false,
                         tension: 0.1,
-                        yAxisID: 'y',
-                        pointRadius: 0,
-                        pointHoverRadius: 4
+                        yAxisID: 'y'
                     });
                 }
             }
@@ -1007,9 +999,7 @@
                     borderDash: [5, 5],
                     fill: false,
                     tension: 0.1,
-                    yAxisID: 'y2',
-                    pointRadius: 0,
-                    pointHoverRadius: 4
+                    yAxisID: 'y2'
                 });
             }
 
@@ -1047,8 +1037,6 @@
                         fill: false,
                         tension: 0.1,
                         yAxisID: 'y',
-                        pointRadius: 0,
-                        pointHoverRadius: 4,
                         order: 2
                     });
                     datasets.push({
@@ -1062,8 +1050,6 @@
                         fill: false,
                         tension: 0.1,
                         yAxisID: 'y',
-                        pointRadius: 0,
-                        pointHoverRadius: 4,
                         order: 2
                     });
                 }
@@ -1081,8 +1067,6 @@
                         fill: false,
                         tension: 0.1,
                         yAxisID: 'y',
-                        pointRadius: 0,
-                        pointHoverRadius: 4,
                         order: 2
                     });
                 }
@@ -1100,11 +1084,18 @@
                         fill: false,
                         tension: 0.1,
                         yAxisID: 'y2',
-                        pointRadius: 0,
-                        pointHoverRadius: 4,
                         order: 1
                     });
                 }
+            }
+
+            // A line cannot draw a segment for an isolated reading, including at a range edge.
+            for (const dataset of datasets) {
+                if (dataset.type === 'bar') continue;
+                const radii = dataset.data.map(({ y }, i, points) =>
+                    Number.isFinite(y) && !Number.isFinite(points[i - 1]?.y) && !Number.isFinite(points[i + 1]?.y) ? 3 : 0);
+                dataset.pointRadius = radii.some(Boolean) ? radii : 0;
+                dataset.pointHoverRadius = 4;
             }
 
             // Build config once; reuse via chart.update() on subsequent renders
