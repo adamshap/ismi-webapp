@@ -80,6 +80,8 @@ function checkLineMarkers() {
     assert.deepEqual(markers(comparison), [false, false, false, false, false, false, true]);
 }
 
+const sliderHelpers = html.slice(html.indexOf('let sliderDebounceTimer'), html.indexOf('function scheduleTimeSeriesUpdate'));
+
 function checkVisibleCsv() {
     const columns = {ar: '1', k: '3', diffCol: 'net', posCol: 'pos', negCol: 'neg',
         annualCol: 'yoy', compareDiffCol: 'comparison'};
@@ -107,7 +109,7 @@ function checkVisibleCsv() {
         context.downloadCsv = (data, keys) => { exported = Array.from(keys, key => data[0][key]); };
         context.alert = message => { exported = message; };
         const chart = context.timeSeriesChartInstance = {data: {datasets}};
-        const save = vm.runInContext(download + '\ndownloadCurrentView', context);
+        const save = vm.runInContext(sliderHelpers + download + '\ndownloadCurrentView', context);
         for (let hidden = 0; hidden <= order.length; hidden++) {
             chart.isDatasetVisible = i => i !== hidden;
             save();
@@ -119,6 +121,58 @@ function checkVisibleCsv() {
         save();
         assert.match(exported, /No visible data/);
     }
+}
+
+async function checkPendingRange() {
+    const section = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
+    const elements = {};
+    const element = id => elements[id] ??= {addEventListener(type, fn) { this[type] = fn; }};
+    element('inflation-series-select').selectedOptions = [{textContent: 'Headline'}];
+    element('series-select').value = 'diff';
+    element('timeSeriesChart').removeAttribute = () => {};
+    element('show-pce').checked = true;
+    let pending, exported, csv, active = true;
+    const chip = {classList: {remove() { active = false; }}, setAttribute() {}};
+    const chart = {
+        config: {type: 'line'}, data: {datasets: []}, update(mode) { this.mode = mode; },
+        isDatasetVisible(i) { return !this.data.datasets[i].hidden; },
+    };
+    const captured = new Error('Stop at the PNG renderer');
+    const context = vm.createContext({
+        document: {getElementById: element, querySelector: () => ({}),
+            querySelectorAll: s => s.includes('preset-chips') && active ? [chip] : []},
+        window: {_ismiTooltipDismissAttached: true}, chartType: 'line', timeSeriesChartInstance: chart,
+        allData: [{date: '2026-10', net: 1}, {date: '2026-11', net: 0}],
+        timeseriesStartIdx: 0, timeseriesEndIdx: 1, seriesLabels: {}, cpiGroup: () => null,
+        getCurrentColumns: () => ({diffCol: 'net', annualCol: 'pce_yoy', compareSeries: null}),
+        setTimeout(fn) { return pending = fn; }, clearTimeout(id) { if (pending === id) pending = null; },
+        updateDateDisplays() {}, downloadCsv(rows, keys) { csv = [rows.length, ...keys]; },
+        renderExportChart(live) { exported = live.data.datasets[0]; throw captured; },
+        console: {error(message, error) { assert.equal(error, captured); }},
+    });
+    vm.runInContext(section('function getChartView()', 'function updateStats()') +
+        section('function downloadCurrentView()', 'function downloadCsv(') +
+        section('let sharingChart =', '// Attach event listeners to download buttons') +
+        section('let sliderDebounceTimer', "document.addEventListener('DOMContentLoaded'"), context);
+    const slide = value => element('timeseries-start-slider').input({target: {value}});
+    context.updateTimeSeriesChart();
+    chart.data.datasets[1].hidden = true;
+    slide(1);
+    assert.equal(chart.data.datasets[0].data.length, 2, 'Slider redraw is debounced');
+    await context.shareChart('download');
+    assert.deepEqual(Array.from(exported.data, point => point.x), ['2026-11']);
+    assert.ok(exported.pointRadius[0] > 0);
+    assert.equal(pending, null);
+    slide(0);
+    context.downloadCurrentView();
+    assert.deepEqual(csv, [2, 'date', 'net'], 'Keep the hidden overlay out of the CSV');
+    assert.equal(pending, null);
+    active = true;
+    slide(1);
+    assert.equal(active, false, 'A series change must not reapply the old preset');
+    context.updateTimeSeriesChart();
+    assert.equal(chart.mode, 'none');
+    assert.equal(pending, null, 'A view change consumes the queued redraw');
 }
 
 function checkExportCoverage() {
@@ -152,6 +206,7 @@ function checkExportCoverage() {
     checkTooltipReadings();
     checkLineMarkers();
     checkVisibleCsv();
+    await checkPendingRange();
     checkExportCoverage();
     let result = await render({data_through: '2026-10', bea_release_date: '2026-11-25'});
     assert.equal(result.lastUpdated.textContent, 'Last updated November 25, 2026');

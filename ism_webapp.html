@@ -859,6 +859,12 @@
         //   undefined → default Chart.js animation (smooth value tween for AR/k/series changes)
         //   'none'    → snap (used for date-range changes, where point count differs and tweening looks off)
         function updateTimeSeriesChart(updateMode) {
+            // Any redraw uses the current slider indices, including a change of view.
+            if (sliderDebounceTimer !== null) {
+                clearTimeout(sliderDebounceTimer);
+                sliderDebounceTimer = null;
+                updateMode = 'none';
+            }
             if (allData.length === 0) return;
             const { rows: timeseriesData, columns, series, through } = getChartView();
             const { ar, k, inflationSeries, posCol, negCol, diffCol, annualCol, compareSeries, compareDiffCol } = columns;
@@ -1200,6 +1206,15 @@
 
             // Type changes (line↔bar) require a fresh Chart; everything else animates.
             if (timeSeriesChartInstance && timeSeriesChartInstance.config.type === desiredType) {
+                // Chart.js drops legend visibility when a range redraw replaces datasets.
+                if (showLegend && updateMode === 'none') {
+                    const previous = timeSeriesChartInstance.data.datasets;
+                    datasets.forEach((dataset, i) => {
+                        if (previous[i]?.sourceColumn === dataset.sourceColumn) {
+                            dataset.hidden = !timeSeriesChartInstance.isDatasetVisible(i);
+                        }
+                    });
+                }
                 timeSeriesChartInstance.data.datasets = datasets;
                 timeSeriesChartInstance.options = chartOptions;
                 timeSeriesChartInstance.update(updateMode);
@@ -1324,6 +1339,7 @@
                 return;
             }
 
+            flushPendingRange();
             const { rows, columns: selected, fileRange } = getChartView();
             const { ar, k, posCol, negCol, diffCol, annualCol, compareDiffCol } = selected;
             const chart = timeSeriesChartInstance;
@@ -1472,7 +1488,7 @@
             }
             let exportChart;
             try {
-
+            flushPendingRange();
             exportChart = renderExportChart(timeSeriesChartInstance);
             const sourceCanvas = exportChart.canvas;
             const scale = 2;
@@ -1573,19 +1589,20 @@
         document.getElementById('download-full-btn-sidebar').addEventListener('click', downloadFullDataset);
         document.getElementById('download-view-btn-sidebar').addEventListener('click', downloadCurrentView);
 
-        // Event listeners for time series sliders (debounced; bar chart not affected by range)
+        // Debounce slider redraws while keeping exports synchronous.
         let sliderDebounceTimer = null;
+        function flushPendingRange() {
+            if (sliderDebounceTimer !== null) updateTimeSeriesChart('none');
+        }
+
         function scheduleTimeSeriesUpdate() {
+            // A series change can reapply the active preset before the redraw runs.
+            document.querySelectorAll('.preset-chips button.active').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
             clearTimeout(sliderDebounceTimer);
-            // Slider drags change the point count each frame — snap rather than tween,
-            // otherwise Chart.js interpolates between mismatched arrays and stutters.
-            sliderDebounceTimer = setTimeout(() => {
-                document.querySelectorAll('.preset-chips button.active').forEach(b => {
-                    b.classList.remove('active');
-                    b.setAttribute('aria-pressed', 'false');
-                });
-                updateTimeSeriesChart('none');
-            }, 50);
+            sliderDebounceTimer = setTimeout(flushPendingRange, 50);
         }
 
         document.getElementById('timeseries-start-slider').addEventListener('input', (e) => {
