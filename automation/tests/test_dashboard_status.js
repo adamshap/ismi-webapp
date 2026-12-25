@@ -49,8 +49,35 @@ function checkReadingDates() {
     assert.equal(cards.statsCoverage.hidden, true);
 }
 
+function checkExportCoverage() {
+    const view = html.match(/function getChartView\(\) \{[\s\S]*?\n        \}/)[0];
+    const display = {value: 'diff'};
+    const context = vm.createContext({
+        document: {getElementById: () => display},
+        getCurrentColumns: () => ({diffCol: 'net', posCol: 'pos', negCol: 'neg'}),
+        allData: [
+            {date: '2025-09', net: '0'},
+            {date: '2025-12', net: null, neg: 0},
+            {date: '2026-11', net: '', compare: 1, yoy: 2},
+        ],
+        timeseriesStartIdx: 1, timeseriesEndIdx: 2,
+    });
+    const read = vm.runInContext(view + '\ngetChartView', context);
+    assert.equal(read().through, undefined, 'Overlays cannot supply a primary reading');
+    assert.equal(read().fileRange, '2025-12_to_2026-11_no-primary-readings');
+    context.timeseriesStartIdx = 0;
+    assert.equal(read().through, '2025-09', 'Zero is a valid reading');
+    assert.equal(read().fileRange, '2025-09_to_2026-11_primary-through-2025-09');
+    display.value = 'components_only';
+    assert.equal(read().through, '2025-12');
+    display.value = 'components';
+    context.timeseriesEndIdx = 0;
+    assert.equal(read().fileRange, '2025-09_to_2025-09');
+}
+
 (async () => {
     checkReadingDates();
+    checkExportCoverage();
     let result = await render({data_through: '2026-10', bea_release_date: '2026-11-25'});
     assert.equal(result.lastUpdated.textContent, 'Last updated November 25, 2026');
     assert.equal(result.lastUpdated.dateTime, '2026-11-25');

@@ -842,15 +842,28 @@
             return index < 0 ? allData.length - 1 : index;
         }
 
+        function getChartView() {
+            const rows = allData.slice(timeseriesStartIdx, timeseriesEndIdx + 1);
+            const columns = getCurrentColumns();
+            const series = document.getElementById('series-select').value;
+            // Comparisons and YoY overlays can extend beyond the primary readings.
+            const primary = series === 'components_only' ? [columns.posCol, columns.negCol] : [columns.diffCol];
+            const through = rows.findLast(row => primary.some(col => Number.isFinite(parseFloat(row[col]))))?.date;
+            const end = rows.at(-1)?.date;
+            const suffix = !through ? '_no-primary-readings' : through === end ? '' : `_primary-through-${through}`;
+            const fileRange = `${rows[0]?.date || 'start'}_to_${end || 'end'}${suffix}`;
+            return { rows, columns, series, through, fileRange };
+        }
+
         // updateMode:
         //   undefined → default Chart.js animation (smooth value tween for AR/k/series changes)
         //   'none'    → snap (used for date-range changes, where point count differs and tweening looks off)
         function updateTimeSeriesChart(updateMode) {
             if (allData.length === 0) return;
-            const { ar, k, inflationSeries, posCol, negCol, diffCol, annualCol, compareSeries, compareDiffCol } = getCurrentColumns();
+            const { rows: timeseriesData, columns, series, through } = getChartView();
+            const { ar, k, inflationSeries, posCol, negCol, diffCol, annualCol, compareSeries, compareDiffCol } = columns;
             const annualLabel = annualCol === 'pce_yoy' ? 'PCE Inflation' : `${seriesLabels[inflationSeries]} Inflation`;
             document.querySelector('label[for="show-pce"]').textContent = `Show YoY ${annualLabel}`;
-            const series = document.getElementById('series-select').value;
             const showPCE = document.getElementById('show-pce').checked;
             const cpiSeries = [inflationSeries, compareSeries].filter(cpiGroup);
             const basketChange = cpiSeries.length ? cpiSnapshot?.basket_change : null;
@@ -881,7 +894,6 @@
             const showLegend = compareSeries !== null || series === 'components' || series === 'components_only' || showPCE;
 
             // Get filtered data for time series
-            const timeseriesData = allData.slice(timeseriesStartIdx, timeseriesEndIdx + 1);
             const dates = timeseriesData.map(d => d.date);
             const ismi = timeseriesData.map(d => parseFloat(d[diffCol]));
             const ismiPos = timeseriesData.map(d => parseFloat(d[posCol]));
@@ -891,12 +903,9 @@
             const compareIsmi = compareDiffCol ? timeseriesData.map(d => parseFloat(d[compareDiffCol])) : null;
 
             // Keep the requested dates even if only an overlay has observations in this window.
-            const hasPrimary = series === 'components_only'
-                ? ismiPos.some(Number.isFinite) || ismiNeg.some(Number.isFinite)
-                : ismi.some(Number.isFinite);
             const rangeNotice = document.getElementById('rangeNotice');
-            rangeNotice.hidden = hasPrimary;
-            if (!hasPrimary) {
+            rangeNotice.hidden = Boolean(through);
+            if (!through) {
                 const period = dates.length > 1
                     ? `from ${formatMonth(dates[0])} through ${formatMonth(dates.at(-1))}`
                     : dates.length ? `for ${formatMonth(dates[0])}` : 'in this date range';
@@ -1312,20 +1321,16 @@
                 return;
             }
 
-            const { ar, k, posCol, negCol, diffCol, annualCol, compareDiffCol } = getCurrentColumns();
+            const { rows, columns: selected, fileRange } = getChartView();
+            const { ar, k, posCol, negCol, diffCol, annualCol, compareDiffCol } = selected;
             const showPCE = document.getElementById('show-pce').checked;
-
-            // Get filtered data based on current selections
-            const filteredData = allData.slice(timeseriesStartIdx, timeseriesEndIdx + 1);
 
             const columns = ['date'];
             if (showPCE) columns.push(annualCol);
             columns.push(diffCol, posCol, negCol);
             if (compareDiffCol) columns.push(compareDiffCol);
 
-            const startDate = filteredData[0]?.date || 'start';
-            const endDate = filteredData[filteredData.length - 1]?.date || 'end';
-            downloadCsv(filteredData, columns, `ismi_k${k}_ar${ar}_${startDate}_to_${endDate}.csv`);
+            downloadCsv(rows, columns, `ismi_k${k}_ar${ar}_${fileRange}.csv`);
         }
 
         function downloadCsv(rows, columns, filename) {
@@ -1468,14 +1473,17 @@
             const heading = document.getElementById('chartTitle').textContent.trim();
             const specification = heading.replace(/ · ISMI$/, '');
             const title = 'Inflation Shock Momentum Index (ISMI)' + (specification === 'Headline' ? '' : ` — ${specification}`);
-            const startDate = document.getElementById('timeseries-start').textContent;
-            const endDate = document.getElementById('timeseries-end').textContent;
+            const { through, fileRange } = getChartView();
 
             const w = sourceCanvas.width / scale;
             const h = sourceCanvas.height / scale;
-            const footerLines = w < 700
-                ? ['Lansing and Shapiro (2026)', 'Federal Reserve Bank of San Francisco', `Data through ${endDate}`]
-                : [`Lansing and Shapiro (2026)  •  Federal Reserve Bank of San Francisco  •  Data through ${endDate}`];
+            const footerLines = ['rangeNotice', 'statsCoverage']
+                .map(id => document.getElementById(id))
+                .filter(el => !el.hidden)
+                .map(el => el.textContent);
+            const credits = ['Lansing and Shapiro (2026)', 'Federal Reserve Bank of San Francisco'];
+            if (through) credits.push(`Data through ${through}`);
+            footerLines.push(...(w < 700 ? credits : [credits.join('  •  ')]));
             const footerFontSize = 18;
             const footerLineHeight = Math.round(footerFontSize * 1.5);
             const footerHeight = footerLines.length * footerLineHeight + 20;
@@ -1519,7 +1527,7 @@
 
             const blob = await new Promise(resolve => out.toBlob(resolve, 'image/png'));
             if (!blob) throw new Error('The chart image could not be created.');
-            const filename = `ismi_${startDate}_to_${endDate}.png`;
+            const filename = `ismi_${fileRange}.png`;
             if (action === 'share' && navigator.canShare && navigator.share) {
                 try {
                     const file = new File([blob], filename, { type: 'image/png' });
