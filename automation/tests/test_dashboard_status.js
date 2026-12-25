@@ -130,27 +130,33 @@ async function checkPendingRange() {
     element('inflation-series-select').selectedOptions = [{textContent: 'Headline'}];
     element('series-select').value = 'diff';
     element('timeSeriesChart').removeAttribute = () => {};
+    element('timeSeriesChart').getContext = () => ({});
     element('show-pce').checked = true;
     let pending, exported, csv, active = true;
     const chip = {classList: {remove() { active = false; }}, setAttribute() {}};
-    const chart = {
-        config: {type: 'line'}, data: {datasets: []}, update(mode) { this.mode = mode; },
-        isDatasetVisible(i) { return !this.data.datasets[i].hidden; },
-    };
+    class Chart {
+        constructor(ctx, config) { this.config = config; this.data = config.data; }
+        update(mode) { this.mode = mode; }
+        destroy() { this.destroyed = true; }
+        isDatasetVisible(i) { return !this.data.datasets[i].hidden; }
+    }
+    const chart = new Chart(null, {type: 'line', data: {datasets: []}});
+    const columns = {diffCol: 'net', posCol: 'pos', negCol: 'neg', annualCol: 'cpi_yoy_core', compareSeries: null};
     const captured = new Error('Stop at the PNG renderer');
     const context = vm.createContext({
         document: {getElementById: element, querySelector: () => ({}),
             querySelectorAll: s => s.includes('preset-chips') && active ? [chip] : []},
-        window: {_ismiTooltipDismissAttached: true}, chartType: 'line', timeSeriesChartInstance: chart,
-        allData: [{date: '2026-10', net: 1}, {date: '2026-11', net: 0}],
+        window: {_ismiTooltipDismissAttached: true}, Chart, chartType: 'line', timeSeriesChartInstance: chart,
+        allData: [{date: '2026-10', net: 1}, {date: '2026-11', net: 0, pos: 1, neg: -1, cpi_yoy_core: 2, cpi_yoy_headline: 3}],
         timeseriesStartIdx: 0, timeseriesEndIdx: 1, seriesLabels: {}, cpiGroup: () => null,
-        getCurrentColumns: () => ({diffCol: 'net', annualCol: 'pce_yoy', compareSeries: null}),
+        getCurrentColumns: () => columns,
         setTimeout(fn) { return pending = fn; }, clearTimeout(id) { if (pending === id) pending = null; },
         updateDateDisplays() {}, downloadCsv(rows, keys) { csv = [rows.length, ...keys]; },
         renderExportChart(live) { exported = live.data.datasets[0]; throw captured; },
         console: {error(message, error) { assert.equal(error, captured); }},
     });
     vm.runInContext(section('function getChartView()', 'function updateStats()') +
+        section('function setChartType(', 'function syncChartTypeAvailability(') +
         section('function downloadCurrentView()', 'function downloadCsv(') +
         section('let sharingChart =', '// Attach event listeners to download buttons') +
         section('let sliderDebounceTimer', "document.addEventListener('DOMContentLoaded'"), context);
@@ -173,6 +179,43 @@ async function checkPendingRange() {
     context.updateTimeSeriesChart();
     assert.equal(chart.mode, 'none');
     assert.equal(pending, null, 'A view change consumes the queued redraw');
+
+    const checkVisible = (...keys) => {
+        const live = context.timeSeriesChartInstance;
+        const visible = live.data.datasets.filter((_, i) => live.isDatasetVisible(i));
+        assert.deepEqual(Array.from(visible, d => d.sourceColumn).sort(), [...keys].sort());
+        context.downloadCurrentView();
+        assert.deepEqual(csv, [1, 'date', ...keys]);
+    };
+    context.setChartType('bar');
+    assert.ok(chart.destroyed);
+    checkVisible('net');
+    const bar = context.timeSeriesChartInstance;
+    const datasets = bar.data.datasets;
+    context.setChartType('bar');
+    assert.equal(bar.data.datasets, datasets, 'Clicking the active type skips the redraw');
+    element('series-select').value = 'components';
+    context.updateTimeSeriesChart();
+    checkVisible('net', 'pos', 'neg');
+    bar.data.datasets[1].hidden = true; // Positive moves from index 1 to 0 on Line.
+    context.setChartType('line');
+    checkVisible('net', 'neg');
+    element('series-select').value = 'components_only';
+    context.updateTimeSeriesChart();
+    checkVisible('neg');
+    columns.annualCol = 'cpi_yoy_headline';
+    context.updateTimeSeriesChart();
+    checkVisible('cpi_yoy_headline', 'neg');
+    columns.annualCol = 'cpi_yoy_core';
+    element('series-select').value = 'diff';
+    context.updateTimeSeriesChart();
+    checkVisible('net');
+    element('series-select').value = 'components';
+    context.updateTimeSeriesChart();
+    checkVisible('net', 'neg');
+    context.timeSeriesChartInstance.data.datasets[0].hidden = false;
+    context.updateTimeSeriesChart();
+    checkVisible('net', 'pos', 'neg');
 }
 
 function checkExportCoverage() {

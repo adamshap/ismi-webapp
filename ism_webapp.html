@@ -855,6 +855,8 @@
             return { rows, columns, series, through, fileRange };
         }
 
+        const hiddenSourceColumns = new Set();
+
         // updateMode:
         //   undefined → default Chart.js animation (smooth value tween for AR/k/series changes)
         //   'none'    → snap (used for date-range changes, where point count differs and tweening looks off)
@@ -1204,17 +1206,22 @@
             // Chart.js expects absent axes to be omitted, rather than undefined.
             if (!showPCE) delete chartOptions.scales.y2;
 
+            // Modes can reorder or temporarily omit columns. Read the live legend
+            // before replacing datasets or destroying the chart on a type change.
+            const previous = timeSeriesChartInstance?.data.datasets;
+            if (previous?.length > 1) {
+                previous.forEach(({sourceColumn}, i) => {
+                    if (timeSeriesChartInstance.isDatasetVisible(i)) hiddenSourceColumns.delete(sourceColumn);
+                    else hiddenSourceColumns.add(sourceColumn);
+                });
+            }
+            // A lone ISMI series has no legend to turn it back on.
+            if (showLegend) {
+                for (const dataset of datasets) dataset.hidden = hiddenSourceColumns.has(dataset.sourceColumn);
+            }
+
             // Type changes (line↔bar) require a fresh Chart; everything else animates.
             if (timeSeriesChartInstance && timeSeriesChartInstance.config.type === desiredType) {
-                // Chart.js drops legend visibility when a range redraw replaces datasets.
-                if (showLegend && updateMode === 'none') {
-                    const previous = timeSeriesChartInstance.data.datasets;
-                    datasets.forEach((dataset, i) => {
-                        if (previous[i]?.sourceColumn === dataset.sourceColumn) {
-                            dataset.hidden = !timeSeriesChartInstance.isDatasetVisible(i);
-                        }
-                    });
-                }
                 timeSeriesChartInstance.data.datasets = datasets;
                 timeSeriesChartInstance.options = chartOptions;
                 timeSeriesChartInstance.update(updateMode);
@@ -1292,6 +1299,8 @@
             updateDateDisplays();
             syncChartTypeAvailability();
             updateCharts();
+            // The baseline redraw has finished reading the outgoing legend.
+            hiddenSourceColumns.clear();
             updateDataStatus();
             setDateRange(5);
         }
@@ -1376,6 +1385,7 @@
         }
 
         function setChartType(type) {
+            if (type === chartType) return;
             // Ignore clicks on a disabled type (e.g. Bar while Components Only is active).
             const btnForType = document.querySelector(`.chart-type-toggle button[data-type="${type}"]`);
             if (btnForType && btnForType.disabled) return;
