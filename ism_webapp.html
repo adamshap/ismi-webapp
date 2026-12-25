@@ -1119,8 +1119,10 @@
                             }
                         },
                         tooltip: {
+                            filter: item => Number.isFinite(item.parsed.y),
                             callbacks: {
                                 title: function(context) {
+                                    if (!context.length) return '';
                                     // The time adapter parses a month at local midnight, which can be the previous UTC day.
                                     return formatMonth(context[0].raw.x, 'short');
                                 },

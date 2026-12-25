@@ -49,6 +49,18 @@ function checkReadingDates() {
     assert.equal(cards.statsCoverage.hidden, true);
 }
 
+function checkTooltipReadings() {
+    const options = html.match(/tooltip: (\{[\s\S]*?\n                        \})/)[1];
+    const tooltip = vm.runInNewContext('(' + options + ')', {formatMonth: x => x});
+    const items = [null, NaN, Infinity, 0, -0.072, 2.59].map(y => ({
+        raw: {x: '2026-06'}, parsed: {y}
+    }));
+    const visible = items.filter(tooltip.filter);
+    assert.deepEqual(visible.map(item => item.parsed.y), [0, -0.072, 2.59]);
+    assert.equal(tooltip.callbacks.title(visible), '2026-06');
+    assert.equal(tooltip.callbacks.title([]), '', 'No title when all June readings are missing');
+}
+
 function checkExportCoverage() {
     const view = html.match(/function getChartView\(\) \{[\s\S]*?\n        \}/)[0];
     const display = {value: 'diff'};
@@ -77,6 +89,7 @@ function checkExportCoverage() {
 
 (async () => {
     checkReadingDates();
+    checkTooltipReadings();
     checkExportCoverage();
     let result = await render({data_through: '2026-10', bea_release_date: '2026-11-25'});
     assert.equal(result.lastUpdated.textContent, 'Last updated November 25, 2026');
