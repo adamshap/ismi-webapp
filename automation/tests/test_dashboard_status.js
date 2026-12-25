@@ -61,6 +61,43 @@ function checkTooltipReadings() {
     assert.equal(tooltip.callbacks.title([]), '', 'No title when all June readings are missing');
 }
 
+function checkVisibleCsv() {
+    const columns = {ar: '1', k: '3', diffCol: 'net', posCol: 'pos', negCol: 'neg',
+        annualCol: 'yoy', compareDiffCol: 'comparison'};
+    const rows = [{date: '2026-05', net: 0, pos: 1, neg: -1, yoy: 2.850914, comparison: -0.023}];
+    const build = html.slice(html.indexOf('const datasets = [];'), html.indexOf('// Build config once'));
+    const download = html.match(/function downloadCurrentView\(\) \{[\s\S]*?\n        \}/)[0];
+    for (const [chartType, series, order] of [
+        ['line', 'diff', ['net', 'comparison', 'yoy']],
+        ['bar', 'components', ['net', 'pos', 'neg', 'comparison', 'yoy']],
+        ['line', 'components', ['pos', 'neg', 'net', 'comparison', 'yoy']],
+        ['line', 'components_only', ['pos', 'neg', 'yoy']],
+    ]) {
+        const context = vm.createContext({
+            ...columns, chartType, series, showPCE: true, annualLabel: 'Core CPI',
+            seriesLabels: {}, inflationSeries: '_cpic', compareSeries: '_c',
+            dates: ['2026-05'], ismi: [0], ismiPos: [1], ismiNeg: [-1], pce: [2.850914],
+            compareIsmi: [-0.023], allData: rows, getChartView: () => ({rows, columns}),
+        });
+        const datasets = vm.runInContext(build + '\ndatasets', context);
+        let exported;
+        context.downloadCsv = (data, keys) => { exported = Array.from(keys, key => data[0][key]); };
+        context.alert = message => { exported = message; };
+        const chart = context.timeSeriesChartInstance = {data: {datasets}};
+        const save = vm.runInContext(download + '\ndownloadCurrentView', context);
+        for (let hidden = 0; hidden <= order.length; hidden++) {
+            chart.isDatasetVisible = i => i !== hidden;
+            save();
+            const keys = ['date', 'yoy', 'net', 'pos', 'neg', 'comparison']
+                .filter(key => key === 'date' || (order.includes(key) && key !== order[hidden]));
+            assert.deepEqual(exported, keys.map(key => rows[0][key]), chartType + ' ' + series);
+        }
+        chart.isDatasetVisible = () => false;
+        save();
+        assert.match(exported, /No visible data/);
+    }
+}
+
 function checkExportCoverage() {
     const view = html.match(/function getChartView\(\) \{[\s\S]*?\n        \}/)[0];
     const display = {value: 'diff'};
@@ -90,6 +127,7 @@ function checkExportCoverage() {
 (async () => {
     checkReadingDates();
     checkTooltipReadings();
+    checkVisibleCsv();
     checkExportCoverage();
     let result = await render({data_through: '2026-10', bea_release_date: '2026-11-25'});
     assert.equal(result.lastUpdated.textContent, 'Last updated November 25, 2026');

@@ -933,6 +933,7 @@
             if (series === 'components' || series === 'components_only') {
                 datasets.push({
                     label: 'Positive Momentum',
+                    sourceColumn: posCol,
                     data: dates.map((date, i) => ({ x: date, y: ismiPos[i] })),
                     borderColor: COLOR_POSITIVE,
                     backgroundColor: COLOR_POSITIVE,
@@ -945,6 +946,7 @@
                 });
                 datasets.push({
                     label: 'Negative Momentum',
+                    sourceColumn: negCol,
                     data: dates.map((date, i) => ({ x: date, y: ismiNeg[i] })),
                     borderColor: COLOR_NEGATIVE,
                     backgroundColor: COLOR_NEGATIVE,
@@ -964,6 +966,7 @@
 
                 datasets.push({
                     label: primaryLabel,
+                    sourceColumn: diffCol,
                     data: dates.map((date, i) => ({ x: date, y: ismi[i] })),
                     borderColor: COLOR_PRIMARY,
                     backgroundColor: COLOR_PRIMARY,
@@ -978,6 +981,7 @@
                 if (compareIsmi) {
                     datasets.push({
                         label: `ISMI - ${seriesLabels[compareSeries]}`,
+                        sourceColumn: compareDiffCol,
                         data: dates.map((date, i) => ({ x: date, y: compareIsmi[i] })),
                         borderColor: COLOR_COMPARE,
                         backgroundColor: COLOR_COMPARE,
@@ -995,6 +999,7 @@
             if (showPCE) {
                 datasets.push({
                     label: `YoY ${annualLabel}`,
+                    sourceColumn: annualCol,
                     data: dates.map((date, i) => ({ x: date, y: pce[i] })),
                     borderColor: COLOR_PCE,
                     backgroundColor: COLOR_PCE,
@@ -1020,6 +1025,7 @@
                     type: 'bar',
                     // Always name the series in the legend (e.g. "ISMI - Core").
                     label: `ISMI - ${seriesLabels[inflationSeries]}`,
+                    sourceColumn: diffCol,
                     data: dates.map((date, i) => ({ x: date, y: ismi[i] })),
                     backgroundColor: barColors,
                     borderColor: barColors,
@@ -1033,6 +1039,7 @@
                     datasets.push({
                         type: 'line',
                         label: 'Positive Momentum',
+                        sourceColumn: posCol,
                         data: dates.map((date, i) => ({ x: date, y: ismiPos[i] })),
                         borderColor: COLOR_POSITIVE,
                         backgroundColor: COLOR_POSITIVE,
@@ -1047,6 +1054,7 @@
                     datasets.push({
                         type: 'line',
                         label: 'Negative Momentum',
+                        sourceColumn: negCol,
                         data: dates.map((date, i) => ({ x: date, y: ismiNeg[i] })),
                         borderColor: COLOR_NEGATIVE,
                         backgroundColor: COLOR_NEGATIVE,
@@ -1064,6 +1072,7 @@
                     datasets.push({
                         type: 'line',
                         label: `ISMI - ${seriesLabels[compareSeries]}`,
+                        sourceColumn: compareDiffCol,
                         data: dates.map((date, i) => ({ x: date, y: compareIsmi[i] })),
                         borderColor: COLOR_COMPARE,
                         backgroundColor: COLOR_COMPARE,
@@ -1082,6 +1091,7 @@
                     datasets.push({
                         type: 'line',
                         label: `YoY ${annualLabel}`,
+                        sourceColumn: annualCol,
                         data: dates.map((date, i) => ({ x: date, y: pce[i] })),
                         borderColor: COLOR_PCE,
                         backgroundColor: COLOR_PCE,
@@ -1325,14 +1335,17 @@
 
             const { rows, columns: selected, fileRange } = getChartView();
             const { ar, k, posCol, negCol, diffCol, annualCol, compareDiffCol } = selected;
-            const showPCE = document.getElementById('show-pce').checked;
-
-            const columns = ['date'];
-            if (showPCE) columns.push(annualCol);
-            columns.push(diffCol, posCol, negCol);
-            if (compareDiffCol) columns.push(compareDiffCol);
-
-            downloadCsv(rows, columns, `ismi_k${k}_ar${ar}_${fileRange}.csv`);
+            const chart = timeSeriesChartInstance;
+            const visible = new Set(chart?.data.datasets
+                .filter((_, i) => chart.isDatasetVisible(i))
+                .map(dataset => dataset.sourceColumn));
+            // Keep the CSV order and original precision independent of line/bar drawing order.
+            const columns = [annualCol, diffCol, posCol, negCol, compareDiffCol].filter(col => visible.has(col));
+            if (!columns.length) {
+                alert('No visible data available to download');
+                return;
+            }
+            downloadCsv(rows, ['date', ...columns], `ismi_k${k}_ar${ar}_${fileRange}.csv`);
         }
 
         function downloadCsv(rows, columns, filename) {
