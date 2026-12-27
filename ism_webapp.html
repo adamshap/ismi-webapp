@@ -605,10 +605,30 @@
             }
         };
 
+        // WebKit can issue a compatibility mousemove at the old tap after rotation.
+        // Suppress only that stationary event. A new tap or real mouse movement wins.
+        const touchHover = {
+            id: 'touchHover',
+            resize(chart) {
+                if (chart.$tap) chart.$tap.resized = true;
+            },
+            beforeEvent(chart, {event}) {
+                const native = event.native;
+                if (native?.type === 'touchstart') {
+                    const {clientX, clientY} = native.touches[0];
+                    chart.$tap = {clientX, clientY};
+                } else if (native?.type === 'mousemove' && chart.$tap) {
+                    const {clientX, clientY, resized} = chart.$tap;
+                    if (native.clientX !== clientX || native.clientY !== clientY) chart.$tap = null;
+                    else if (resized) return false;
+                }
+            }
+        };
+
         const basketChangeMarker = {
             id: 'basketChangeMarker',
             afterDatasetsDraw(chart, args, options) {
-                if (!options.date || !chart.getVisibleDatasetCount()) return;
+                if (!options.date || !visibleBasketSeries(chart).length) return;
                 const {ctx, chartArea, scales: {x}} = chart;
                 const value = x.parse(options.date);
                 if (!Number.isFinite(value) || value < x.min || value > x.max) return;
@@ -791,6 +811,12 @@
             }
         }
 
+        function formatReading(value, decimals) {
+            const rounded = value.toFixed(decimals);
+            // Keep the sign of small nonzero readings on both the cards and the chart.
+            return value !== 0 && Number(rounded) === 0 ? value.toPrecision(1) : rounded;
+        }
+
         function formatMonth(month, style = 'long') {
             return new Date(`${month}-01T12:00:00Z`).toLocaleDateString('en-US', {
                 month: style, year: 'numeric', timeZone: 'UTC'
@@ -891,6 +917,11 @@
             return visible.map(meta => ({element: meta.data[index], datasetIndex: meta.index, index}));
         }
 
+        function visibleBasketSeries(chart) {
+            return [...new Set(chart.data.datasets.filter((ds, i) => ds.basketSeries && chart.isDatasetVisible(i))
+                .map(ds => ds.basketSeries))];
+        }
+
         const hiddenSourceColumns = new Set();
 
         // updateMode:
@@ -913,18 +944,6 @@
             const change = cpiSeries.length ? cpiSnapshot?.basket_change : null;
             const basketChange = change && timeseriesData[0]?.date <= change.date &&
                 change.date <= timeseriesData.at(-1)?.date ? change : null;
-            const note = document.getElementById('basketChangeNote');
-            note.hidden = !basketChange;
-            if (!basketChange) note.textContent = '';
-            else {
-                const changes = [...new Set(cpiSeries)].map(key => {
-                    const [before, after] = basketChange[cpiGroup(key)];
-                    return `${seriesLabels[key]} expanded from ${before} to ${after} categories.`;
-                });
-                note.textContent = 'In May 2018, ' + changes.join(' ');
-            }
-            const canvas = document.getElementById('timeSeriesChart');
-
             // Update chart title — baseline = headline + AR(1) + k=3
             const titleParts = [document.getElementById('inflation-series-select').selectedOptions[0].textContent];
             if (ar !== '1') titleParts.push(`AR(${ar})`);
@@ -948,18 +967,33 @@
 
             const compareIsmi = compareDiffCol ? timeseriesData.map(d => parseFloat(d[compareDiffCol])) : null;
 
-            // Keep the requested dates even if only an overlay has observations in this window.
-            const rangeNotice = document.getElementById('rangeNotice');
-            rangeNotice.hidden = Boolean(through);
-            if (!through) {
-                const period = dates.length > 1
-                    ? `from ${formatMonth(dates[0])} through ${formatMonth(dates.at(-1))}`
-                    : dates.length ? `for ${formatMonth(dates[0])}` : 'in this date range';
-                rangeNotice.textContent = `No ${seriesLabels[inflationSeries]} ISMI readings ${period}.`;
+            // Only describe the series that remain on screen after a legend toggle.
+            function updateNotices(chart) {
+                const visible = chart.data.datasets.filter((_, i) => chart.isDatasetVisible(i));
+                const primary = visible.some(ds => [diffCol, posCol, negCol].includes(ds.sourceColumn));
+                const missing = primary ? !through : visible.length && !visible.some(ds =>
+                    ds.data.some(point => Number.isFinite(point.y)));
+                const rangeNotice = document.getElementById('rangeNotice');
+                rangeNotice.hidden = !missing;
+                if (missing) {
+                    const period = dates.length > 1
+                        ? `from ${formatMonth(dates[0])} through ${formatMonth(dates.at(-1))}`
+                        : `for ${formatMonth(dates[0])}`;
+                    const name = primary ? `${seriesLabels[inflationSeries]} ISMI` : 'visible';
+                    rangeNotice.textContent = `No ${name} readings ${period}.`;
+                }
+                const note = document.getElementById('basketChangeNote');
+                const changes = visibleBasketSeries(chart).map(key => {
+                    const [before, after] = basketChange[cpiGroup(key)];
+                    return `${seriesLabels[key]} expanded from ${before} to ${after} categories.`;
+                });
+                note.hidden = !changes.length;
+                note.textContent = changes.length ? 'In May 2018, ' + changes.join(' ') : '';
+                const canvas = document.getElementById('timeSeriesChart');
+                const descriptions = [rangeNotice, note].filter(el => !el.hidden).map(el => el.id);
+                if (descriptions.length) canvas.setAttribute('aria-describedby', descriptions.join(' '));
+                else canvas.removeAttribute('aria-describedby');
             }
-            const descriptions = [rangeNotice, note].filter(el => !el.hidden).map(el => el.id);
-            if (descriptions.length) canvas.setAttribute('aria-describedby', descriptions.join(' '));
-            else canvas.removeAttribute('aria-describedby');
 
             // Time series chart datasets
             const datasets = [];
@@ -1135,6 +1169,13 @@
                 }
             }
 
+            if (basketChange) {
+                for (const ds of datasets) {
+                    const key = ds.sourceColumn === compareDiffCol ? compareSeries : inflationSeries;
+                    if (ds.sourceColumn !== annualCol && cpiGroup(key)) ds.basketSeries = key;
+                }
+            }
+
             // A line cannot draw a segment for an isolated reading, including at a range edge.
             for (const dataset of datasets) {
                 if (dataset.type === 'bar') continue;
@@ -1165,7 +1206,7 @@
                         basketChangeMarker: basketChange ? {date: basketChange.date} : false,
                         // Reserve space for the marker caption so it cannot cover the plotted readings.
                         subtitle: {
-                            display: ({chart}) => Boolean(basketChange) && chart.getVisibleDatasetCount() > 0,
+                            display: ({chart}) => visibleBasketSeries(chart).length > 0,
                             text: 'May 2018 basket change',
                             weight: 900, color: '#33495f', padding: 4,
                             font: { size: 11 }
@@ -1176,6 +1217,10 @@
                         },
                         legend: {
                             display: showLegend,
+                            onClick(event, item, legend) {
+                                Chart.defaults.plugins.legend.onClick.call(this, event, item, legend);
+                                updateNotices(legend.chart);
+                            },
                             position: 'top',
                             labels: {
                                 usePointStyle: false,
@@ -1204,9 +1249,7 @@
                                     if (label) label += ': ';
                                     const value = context.parsed.y;
                                     const percent = context.dataset.yAxisID === 'y2';
-                                    const rounded = value.toFixed(percent ? 2 : 3);
-                                    // Preserve the sign of small, nonzero readings that round to zero.
-                                    const reading = value !== 0 && Number(rounded) === 0 ? value.toPrecision(1) : rounded;
+                                    const reading = formatReading(value, percent ? 2 : 3);
                                     return label + reading + (percent ? '%' : '');
                                 }
                             }
@@ -1292,6 +1335,11 @@
 
             // Type changes (line↔bar) require a fresh Chart; everything else animates.
             if (timeSeriesChartInstance && timeSeriesChartInstance.config.type === desiredType) {
+                // Keyboard changes have no pointerdown to dismiss a pinned reading.
+                if (timeSeriesChartInstance.tooltip?.getActiveElements().length) {
+                    timeSeriesChartInstance.setActiveElements([]);
+                    timeSeriesChartInstance.tooltip.setActiveElements([], {x: 0, y: 0});
+                }
                 timeSeriesChartInstance.data.datasets = datasets;
                 timeSeriesChartInstance.options = chartOptions;
                 timeSeriesChartInstance.update(updateMode);
@@ -1306,6 +1354,8 @@
                     options: chartOptions
                 });
             }
+
+            updateNotices(timeSeriesChartInstance);
 
             // Dismiss tooltip when the user taps anywhere outside the chart.
             // On touch, Chart.js pins the tooltip on tap; without this the tooltip
@@ -1338,7 +1388,7 @@
             coverage.textContent = current ? '' : row
                 ? `The latest complete readings for ${spec} are from ${formatMonth(row.date)}.`
                 : `No complete readings are available for ${spec}.`;
-            const fmt = col => row ? parseFloat(row[col]).toFixed(3) : '—';
+            const fmt = col => row ? formatReading(parseFloat(row[col]), 3) : '—';
             document.getElementById('current-ism').textContent = fmt(diffCol);
             document.getElementById('current-pos').textContent = fmt(posCol);
             document.getElementById('current-neg').textContent = fmt(negCol);
@@ -1730,7 +1780,7 @@
             }
             if (typeof Chart !== 'undefined') {
                 Chart.Interaction.modes.ismiMonth = ismiMonth;
-                Chart.register(basketChangeMarker, zeroReadings);
+                Chart.register(touchHover, basketChangeMarker, zeroReadings);
             }
             loadData(true, window.ismiFirstCheck);
             delete window.ismiFirstCheck;

@@ -182,6 +182,14 @@ try {
       {month: 'short', year: 'numeric', timeZone: 'UTC'});
     assert.equal(await page.evaluate(() => Chart.getChart('timeSeriesChart').tooltip.title[0]), expectedMonth);
 
+    if (mobile) {
+      await page.getByRole('button', {name: '5Y', exact: true}).press('Enter');
+      await page.waitForFunction(() => {
+        const chart = Chart.getChart('timeSeriesChart');
+        return chart.data.datasets[0].data.length === 60 && chart.tooltip.opacity === 0 &&
+          !chart.tooltip.getActiveElements().length;
+      });
+    }
     await toggle.check();
     assert.equal(await secondary.inputValue(), '_c');
     assert.ok(await secondary.locator('option[value=""]').isDisabled());
@@ -193,6 +201,28 @@ try {
     await secondary.selectOption('_cpis');
     await preset('10Y');
     assert.ok(await page.locator('#basketChangeNote').isVisible());
+    if (width === 320) {
+      const tapComparison = async () => {
+        const position = await page.evaluate(() => {
+          const {legend} = Chart.getChart('timeSeriesChart');
+          const box = legend.legendHitBoxes[legend.legendItems.findIndex(item => item.datasetIndex === 1)];
+          return {x: box.left + 5, y: box.top + 5};
+        });
+        await canvas.tap({position});
+      };
+      await tapComparison();
+      await page.locator('#basketChangeNote').waitFor({state: 'hidden'});
+      assert.equal(await canvas.getAttribute('aria-describedby'), null);
+      assert.equal(await page.evaluate(() => {
+        const previous = window.basketMarkerDraws;
+        const chart = Chart.getChart('timeSeriesChart');
+        chart.update('none');
+        renderExportChart(chart).destroy();
+        return window.basketMarkerDraws - previous;
+      }), 0, 'PCE alone should not carry a CPI marker');
+      await tapComparison();
+      await page.locator('#basketChangeNote').waitFor({state: 'visible'});
+    }
     await display.selectOption('components_only');
     assert.ok(await toggle.isDisabled() && !await toggle.isChecked() && await secondary.isDisabled());
     assert.ok(await page.locator('#basketChangeNote').isHidden());

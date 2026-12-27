@@ -47,6 +47,29 @@ function checkReadingDates() {
     assert.deepEqual(values(), ['0.200', '0.200', '0.000']);
     assert.equal(cards['ism-label'].textContent, 'Current ISMI');
     assert.equal(cards.statsCoverage.hidden, true);
+    rows[1].net = -0.00010769;
+    vm.runInContext('updateStats()', context);
+    assert.deepEqual(values(), ['-0.0001', '0.200', '0.000']);
+}
+
+function checkTouchHover() {
+    const plugin = vm.runInNewContext(html.slice(html.indexOf('const touchHover ='),
+        html.indexOf('const basketChangeMarker =')) + 'touchHover');
+    const chart = {};
+    const tap = () => plugin.beforeEvent(chart, {event: {native: {
+        type: 'touchstart', touches: [{clientX: 187, clientY: 304}]
+    }}});
+    const move = clientX => plugin.beforeEvent(chart, {event: {native: {type: 'mousemove', clientX, clientY: 304}}});
+    tap();
+    assert.notEqual(move(187), false);
+    plugin.resize(chart);
+    assert.equal(move(187), false, 'Ignore a stationary mousemove emitted after rotation');
+    assert.notEqual(move(188), false);
+    assert.notEqual(move(187), false);
+    tap();
+    plugin.resize(chart);
+    tap();
+    assert.notEqual(move(187), false, 'A fresh tap at the same coordinates is valid');
 }
 
 function checkTooltipReadings() {
@@ -63,7 +86,7 @@ function checkTooltipReadings() {
 
 function buildDatasets(context) {
     const build = html.slice(html.indexOf('const datasets = [];'), html.indexOf('// Build config once'));
-    return vm.runInNewContext(build + '\ndatasets', context);
+    return vm.runInNewContext(build + '\ndatasets', {basketChange: null, ...context});
 }
 
 function checkLineMarkers() {
@@ -246,6 +269,7 @@ function checkExportCoverage() {
 
 (async () => {
     checkReadingDates();
+    checkTouchHover();
     checkTooltipReadings();
     checkLineMarkers();
     checkVisibleCsv();
