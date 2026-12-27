@@ -99,8 +99,12 @@ try {
         const key = `ismi_fine_${group}_ar1_k3`;
         const latest = cpiSnapshot.rows.at(-1);
         const points = Chart.getChart('timeSeriesChart').data.datasets[0].data.filter(point => Number.isFinite(point.y));
+        // The shared shell reserves equal scrollbar gutters outside the scrollable content.
+        const root = document.documentElement;
+        const gutter = getComputedStyle(root).scrollbarGutter.includes('both-edges')
+          ? document.body.getBoundingClientRect().left : 0;
         return {month: latest.date, value: latest[key], first: points.at(0), last: points.at(-1), count: points.length,
-                card: document.querySelector('#current-ism').textContent, viewport: document.documentElement.scrollWidth};
+                card: document.querySelector('#current-ism').textContent, viewport: root.scrollWidth + 2 * gutter};
       }, group);
       assert.equal(validated.last.x, validated.month);
       assert.equal(validated.last.y, validated.value);
@@ -302,6 +306,52 @@ try {
       overlay: false, hiddenOverlay: true, allHidden: false,
     });
     console.log(`${width}px housing zeros, PNG cue, missing readings and visibility passed`);
+    if (width === 320) {
+      await page.locator('#reset-btn').click();
+      // Start just before the first CPI observation. No synthetic readings or changed source data.
+      await primary.selectOption('_cpis');
+      await display.selectOption('components');
+      await preset('Line');
+      const gap = await page.evaluate(() => {
+        timeseriesStartIdx = allData.findIndex(row => row.date === '2009-10');
+        timeseriesEndIdx = timeseriesStartIdx + 6;
+        updateTimeSeriesChart('none');
+        const chart = Chart.getChart('timeSeriesChart');
+        return {x: chart.getDatasetMeta(0).data[1].x, y: chart.chartArea.top + 40};
+      });
+      await canvas.tap({position: gap});
+      await page.waitForFunction(() => Chart.getChart('timeSeriesChart').tooltip.opacity === 1);
+      assert.deepEqual(await page.evaluate(() => {
+        const tip = Chart.getChart('timeSeriesChart').tooltip;
+        return [...tip.title, ...tip.body.flatMap(row => row.lines)];
+      }), ['Nov 2009', 'No readings']);
+      await page.setViewportSize({width: 844, height: 390});
+      await page.waitForFunction(() => {
+        const c = Chart.getChart('timeSeriesChart');
+        return c.width > 600 && c.tooltip.opacity === 0 && !c.getActiveElements().length;
+      });
+      await page.setViewportSize({width, height: 850});
+      await page.waitForFunction(() => Chart.getChart('timeSeriesChart').width < 320);
+      await page.evaluate(() => {
+        const c = Chart.getChart('timeSeriesChart');
+        c.data.datasets.forEach((_, i) => c.setDatasetVisibility(i, false));
+        c.update('none');
+        window.exportText = [];
+        const fill = CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
+          if (!this.canvas.isConnected) window.exportText.push(text);
+          return fill.call(this, text, ...args);
+        };
+      });
+      const hiddenImage = page.waitForEvent('download');
+      await page.evaluate(() => shareChart('download'));
+      await hiddenImage;
+      const texts = await page.evaluate(() => window.exportText);
+      assert.ok(texts.includes('All series hidden'));
+      assert.match(texts.at(-1), /2009-10 to 2010-04/);
+      assert.doesNotMatch(texts.join(' '), /Data through|[A-Z][a-z]{2} [0-9]{4}/);
+    }
+
     assert.deepEqual(errors, []);
     console.log(`${width}px tooltip month, distinct comparisons, components-only CSV and dated coverage passed`);
     await context.close();

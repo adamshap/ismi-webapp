@@ -608,7 +608,7 @@
         const basketChangeMarker = {
             id: 'basketChangeMarker',
             afterDatasetsDraw(chart, args, options) {
-                if (!options.date) return;
+                if (!options.date || !chart.getVisibleDatasetCount()) return;
                 const {ctx, chartArea, scales: {x}} = chart;
                 const value = x.parse(options.date);
                 if (!Number.isFinite(value) || value < x.min || value > x.max) return;
@@ -880,6 +880,17 @@
             return { rows, columns, series, through, fileRange };
         }
 
+        // Line points with missing readings are skipped by the built-in index mode.
+        // All datasets share the same monthly grid, including gaps.
+        function ismiMonth(chart, event) {
+            const visible = chart.getSortedVisibleDatasetMetas();
+            const points = visible[0]?.data;
+            if (!points?.length) return [];
+            const index = points.reduce((best, point, i) =>
+                Math.abs(point.x - event.x) < Math.abs(points[best].x - event.x) ? i : best, 0);
+            return visible.map(meta => ({element: meta.data[index], datasetIndex: meta.index, index}));
+        }
+
         const hiddenSourceColumns = new Set();
 
         // updateMode:
@@ -1140,19 +1151,28 @@
                 .replace(/ Momentum$/, '').replace(/^YoY (.+) Inflation$/, '$1 YoY');
             const chartOptions = {
                     responsive: true,
+                    onResize(chart) {
+                        // A pinned tap's old pixel coordinates can select a different month after rotation.
+                        chart.setActiveElements([]);
+                        chart.tooltip?.setActiveElements([], {x: 0, y: 0});
+                    },
                     maintainAspectRatio: false,
                     interaction: {
-                        mode: 'index',
+                        mode: 'ismiMonth',
                         intersect: false
                     },
                     plugins: {
                         basketChangeMarker: basketChange ? {date: basketChange.date} : false,
                         // Reserve space for the marker caption so it cannot cover the plotted readings.
                         subtitle: {
-                            display: Boolean(basketChange),
+                            display: ({chart}) => Boolean(basketChange) && chart.getVisibleDatasetCount() > 0,
                             text: 'May 2018 basket change',
                             weight: 900, color: '#33495f', padding: 4,
                             font: { size: 11 }
+                        },
+                        title: {
+                            display: ({chart}) => chart.getVisibleDatasetCount() === 0,
+                            text: 'All series hidden'
                         },
                         legend: {
                             display: showLegend,
@@ -1195,6 +1215,7 @@
                     scales: {
                         x: {
                             type: 'time',
+                            display: 'auto',
                             time: {
                                 unit: 'month',
                                 displayFormats: { month: 'MMM yyyy' }
@@ -1202,13 +1223,14 @@
                             ticks: {
                                 // A second vertical axis leaves less room for month labels.
                                 maxTicksLimit: ({chart}) => showPCE && chart.width < 370
-                                    ? (chart.width < 270 ? 2 : 3) : chart.width <= 768 ? 5 : 9,
+                                    ? (chart.width < 270 ? 2 : 3) : chart.width < 330 ? 4 : chart.width <= 768 ? 5 : 9,
                                 maxRotation: 0, font: { size: 11 }
                             },
                             grid: { display: false },
                             border: { color: '#d0d0d0' }
                         },
                         y: {
+                            display: 'auto',
                             position: 'left',
                             title: {
                                 display: true,
@@ -1236,6 +1258,7 @@
                         },
                         y2: showPCE ? {
                             position: 'right',
+                            display: 'auto',
                             title: {
                                 display: true,
                                 text: `YoY ${annualLabel} (%)`,
@@ -1562,12 +1585,20 @@
             const h = sourceCanvas.height / scale;
             // A historical export should not cite a later reading from the current statistics cards.
             const latest = cpiGroup(columns.inflationSeries) ? cpiSnapshot?.data_through : pceThrough;
-            const footerLines = (rows.at(-1)?.date >= latest ? ['rangeNotice', 'statsCoverage'] : ['rangeNotice'])
-                .map(id => document.getElementById(id))
-                .filter(el => !el.hidden)
-                .map(el => el.textContent);
+            const visible = exportChart.data.datasets.filter((_, i) => exportChart.isDatasetVisible(i));
+            const primaryVisible = visible.some(ds =>
+                [columns.diffCol, columns.posCol, columns.negCol].includes(ds.sourceColumn));
+            const footerLines = [];
+            if (primaryVisible && !through) footerLines.push(document.getElementById('rangeNotice').textContent);
+            const stats = document.getElementById('statsCoverage');
+            if (primaryVisible && through && rows.at(-1)?.date >= latest && !stats.hidden) footerLines.push(stats.textContent);
             const credits = ['Lansing and Shapiro (2026)', 'Federal Reserve Bank of San Francisco'];
-            if (through) credits.push(`Data through ${through}`);
+            const lastVisible = rows.findLast((_, i) => visible.some(ds => Number.isFinite(ds.data[i]?.y)))?.date;
+            if (!visible.length) credits.push(`${rows[0].date} to ${rows.at(-1).date}`);
+            else if (primaryVisible && through && through !== lastVisible) {
+                credits.push(`${seriesLabels[columns.inflationSeries]} ISMI through ${through}`);
+            } else if (lastVisible) credits.push(`Data through ${lastVisible}`);
+            else if (!primaryVisible) credits.push(`No readings from ${rows[0].date} to ${rows.at(-1).date}`);
             footerLines.push(...(w < 700 ? credits : [credits.join('  •  ')]));
             const footerFontSize = 18;
             const footerLineHeight = Math.round(footerFontSize * 1.5);
@@ -1697,7 +1728,10 @@
                 document.getElementById('inflation-series-select').value = sourceSeries.get(series);
                 syncComparisonControls();
             }
-            if (typeof Chart !== 'undefined') Chart.register(basketChangeMarker, zeroReadings);
+            if (typeof Chart !== 'undefined') {
+                Chart.Interaction.modes.ismiMonth = ismiMonth;
+                Chart.register(basketChangeMarker, zeroReadings);
+            }
             loadData(true, window.ismiFirstCheck);
             delete window.ismiFirstCheck;
             startDataRefresh(() => loadData());
