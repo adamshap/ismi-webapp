@@ -178,7 +178,7 @@ async function checkPendingRange() {
         renderExportChart(live) { exported = live.data.datasets[0]; throw captured; },
         console: {error(message, error) { assert.equal(error, captured); }},
     });
-    vm.runInContext(section('function getChartView()', 'function updateStats()') +
+    vm.runInContext(section('function getChartView(chart)', 'function updateStats()') +
         section('function setChartType(', 'function syncChartTypeAvailability(') +
         section('function downloadCurrentView()', 'function downloadCsv(') +
         section('let sharingChart =', '// Attach event listeners to download buttons') +
@@ -242,7 +242,7 @@ async function checkPendingRange() {
 }
 
 function checkExportCoverage() {
-    const view = html.match(/function getChartView\(\) \{[\s\S]*?\n        \}/)[0];
+    const view = html.match(/function getChartView\(chart\) \{[\s\S]*?\n        \}/)[0];
     const display = {value: 'diff'};
     const context = vm.createContext({
         document: {getElementById: () => display},
@@ -257,9 +257,12 @@ function checkExportCoverage() {
     const read = vm.runInContext(view + '\ngetChartView', context);
     assert.equal(read().through, undefined, 'Overlays cannot supply a primary reading');
     assert.equal(read().fileRange, '2025-12_to_2026-11_no-primary-readings');
+    const comparison = {data: {datasets: [{sourceColumn: 'net'}, {sourceColumn: 'compare'}]}, isDatasetVisible: i => i === 1};
+    assert.equal(read(comparison).fileRange, '2025-12_to_2026-11', 'The missing primary is hidden');
     context.timeseriesStartIdx = 0;
     assert.equal(read().through, '2025-09', 'Zero is a valid reading');
     assert.equal(read().fileRange, '2025-09_to_2026-11_primary-through-2025-09');
+    assert.equal(read(comparison).fileRange, '2025-09_to_2026-11', 'The stale primary is hidden');
     display.value = 'components_only';
     assert.equal(read().through, '2025-12');
     display.value = 'components';

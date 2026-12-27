@@ -515,6 +515,11 @@
             window.addEventListener('pageshow', event => { if (event.persisted) check(); });
         }
 
+        function activeDatePreset() {
+            const label = document.querySelector('.preset-chips button.active')?.textContent.trim();
+            return label === 'All' ? 'all' : /^\d+Y$/.test(label || '') ? parseInt(label, 10) : null;
+        }
+
         // Mobile controls toggle — caret rotation is handled by CSS
         // (.controls-section:not(.collapsed) .caret { transform: rotate(180deg) }).
         function toggleControls() {
@@ -674,7 +679,7 @@
             syncChartTypeAvailability();
             document.getElementById('timeseries-start-slider').max = rows.length - 1;
             document.getElementById('timeseries-end-slider').max = rows.length - 1;
-            setDateRange(5);
+            setDateRange(activeDatePreset() ?? 5);
             updateStats();
             document.getElementById('dataThrough').textContent = `Data through ${formatMonth(pceThrough)}`;
             document.getElementById('dataUpdate').hidden = false;
@@ -734,8 +739,7 @@
                 const oldStart = allData[timeseriesStartIdx]?.date;
                 const oldEnd = allData[timeseriesEndIdx]?.date;
                 const wasAtLatest = initial || timeseriesEndIdx === latestChartMonth();
-                const presetText = document.querySelector('.preset-chips button.active')?.textContent.trim();
-                const preset = initial ? 5 : presetText === 'All' ? 'all' : /^\d+Y$/.test(presetText || '') ? Number(presetText.slice(0, -1)) : null;
+                const preset = activeDatePreset() ?? (initial ? 5 : null);
                 const sameHeadline = headlineOnly && activeDataRelease?.version === release?.version;
                 if (headlineOnly) setHeadlineOnly(false);
                 activeDataRelease = release;
@@ -779,7 +783,7 @@
             const updated = document.getElementById('lastUpdated');
             updated.hidden = true;
             const isCpi = Boolean(cpiGroup(document.getElementById('inflation-series-select').value));
-            const latest = isCpi ? cpiSnapshot?.data_through : (pceThrough || allData.at(-1).date);
+            const latest = isCpi ? cpiSnapshot?.data_through : (pceThrough || allData.at(-1)?.date);
             if (!latest) return;
             document.getElementById('dataThrough').textContent = `Data through ${formatMonth(latest)}`;
             document.getElementById('dataUpdate').hidden = false;
@@ -893,7 +897,7 @@
             return index < 0 ? allData.length - 1 : index;
         }
 
-        function getChartView() {
+        function getChartView(chart) {
             const rows = allData.slice(timeseriesStartIdx, timeseriesEndIdx + 1);
             const columns = getCurrentColumns();
             const series = document.getElementById('series-select').value;
@@ -901,9 +905,13 @@
             const primary = series === 'components_only' ? [columns.posCol, columns.negCol] : [columns.diffCol];
             const through = rows.findLast(row => primary.some(col => Number.isFinite(parseFloat(row[col]))))?.date;
             const end = rows.at(-1)?.date;
-            const suffix = !through ? '_no-primary-readings' : through === end ? '' : `_primary-through-${through}`;
+            // A comparison-only or inflation-only export has no primary column to qualify.
+            const primaryVisible = !chart || chart.data.datasets.some((ds, i) =>
+                chart.isDatasetVisible(i) && [columns.diffCol, columns.posCol, columns.negCol].includes(ds.sourceColumn));
+            const suffix = !primaryVisible || through === end ? '' :
+                through ? `_primary-through-${through}` : '_no-primary-readings';
             const fileRange = `${rows[0]?.date || 'start'}_to_${end || 'end'}${suffix}`;
-            return { rows, columns, series, through, fileRange };
+            return { rows, columns, series, through, fileRange, primaryVisible };
         }
 
         // Line points with missing readings are skipped by the built-in index mode.
@@ -945,14 +953,10 @@
             const basketChange = change && timeseriesData[0]?.date <= change.date &&
                 change.date <= timeseriesData.at(-1)?.date ? change : null;
             // Update chart title — baseline = headline + AR(1) + k=3
-            const titleParts = [document.getElementById('inflation-series-select').selectedOptions[0].textContent];
+            const titleParts = [];
             if (ar !== '1') titleParts.push(`AR(${ar})`);
             if (k !== '3') titleParts.push(`k=${k}`);
-            const baseTitle = 'ISMI';
-            const chartTitleEl = document.getElementById('chartTitle');
-            if (chartTitleEl) {
-                chartTitleEl.textContent = `${titleParts.join(' · ')} · ${baseTitle}`;
-            }
+            titleParts.push('ISMI');
 
             // Legend is only useful when there are multiple lines to distinguish; the
             // lone ISMI view identifies its series via the chart title instead.
@@ -971,6 +975,10 @@
             function updateNotices(chart) {
                 const visible = chart.data.datasets.filter((_, i) => chart.isDatasetVisible(i));
                 const primary = visible.some(ds => [diffCol, posCol, negCol].includes(ds.sourceColumn));
+                const comparisonOnly = !primary && visible.some(ds => ds.sourceColumn === compareDiffCol);
+                const select = document.getElementById(comparisonOnly ? 'compare-series-select' : 'inflation-series-select');
+                document.getElementById('chartTitle').textContent = visible.length === 1 && visible[0].sourceColumn === annualCol
+                    ? visible[0].label : [select.selectedOptions[0].textContent, ...titleParts].join(' · ');
                 const missing = primary ? !through : visible.length && !visible.some(ds =>
                     ds.data.some(point => Number.isFinite(point.y)));
                 const rangeNotice = document.getElementById('rangeNotice');
@@ -1469,7 +1477,7 @@
             }
 
             flushPendingRange();
-            const { rows, columns: selected, fileRange } = getChartView();
+            const { rows, columns: selected, fileRange } = getChartView(timeSeriesChartInstance);
             const { ar, k, posCol, negCol, diffCol, annualCol, compareDiffCol } = selected;
             const chart = timeSeriesChartInstance;
             const visible = new Set(chart?.data.datasets
@@ -1532,6 +1540,12 @@
         }
 
         function setDateRange(years) {
+            // Remember the latest tap even if the first release is still loading.
+            document.querySelectorAll('.preset-chips button').forEach(btn => {
+                const active = btn.textContent.trim() === (years === 'all' ? 'All' : `${years}Y`);
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
             if (allData.length === 0) return;
             const maxIdx = latestChartMonth();
             const { diffCol } = getCurrentColumns();
@@ -1546,18 +1560,13 @@
             timeseriesEndIdx = maxIdx;
             document.getElementById('timeseries-start-slider').value = startIdx;
             document.getElementById('timeseries-end-slider').value = maxIdx;
-            document.querySelectorAll('.preset-chips button').forEach(btn => {
-                const active = btn.textContent.trim() === (years === 'all' ? 'All' : `${years}Y`);
-                btn.classList.toggle('active', active);
-                btn.setAttribute('aria-pressed', String(active));
-            });
             updateDateDisplays();
             updateTimeSeriesChart('none');
         }
 
         function applyActiveDatePreset() {
-            const preset = document.querySelector('.preset-chips button.active')?.textContent.trim();
-            if (preset) setDateRange(preset === 'All' ? 'all' : parseInt(preset, 10));
+            const preset = activeDatePreset();
+            if (preset !== null) setDateRange(preset);
         }
 
         function cpiGroup(series) {
@@ -1628,16 +1637,15 @@
             const scale = 2;
             const heading = document.getElementById('chartTitle').textContent.trim();
             const specification = heading.replace(/ · ISMI$/, '');
-            const title = 'Inflation Shock Momentum Index (ISMI)' + (specification === 'Headline' ? '' : ` — ${specification}`);
-            const { through, fileRange, rows, columns } = getChartView();
+            const { through, fileRange, rows, columns, primaryVisible } = getChartView(exportChart);
 
             const w = sourceCanvas.width / scale;
             const h = sourceCanvas.height / scale;
             // A historical export should not cite a later reading from the current statistics cards.
             const latest = cpiGroup(columns.inflationSeries) ? cpiSnapshot?.data_through : pceThrough;
             const visible = exportChart.data.datasets.filter((_, i) => exportChart.isDatasetVisible(i));
-            const primaryVisible = visible.some(ds =>
-                [columns.diffCol, columns.posCol, columns.negCol].includes(ds.sourceColumn));
+            const title = visible.length === 1 && visible[0].sourceColumn === columns.annualCol
+                ? visible[0].label : `Inflation Shock Momentum Index (ISMI) — ${specification}`;
             const footerLines = [];
             if (primaryVisible && !through) footerLines.push(document.getElementById('rangeNotice').textContent);
             const stats = document.getElementById('statsCoverage');

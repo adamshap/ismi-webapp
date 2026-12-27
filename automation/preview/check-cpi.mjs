@@ -19,7 +19,9 @@ try {
       viewport: {width, height: 850}, isMobile: mobile, hasTouch: mobile, acceptDownloads: true,
       timezoneId: mobile ? 'America/Los_Angeles' : 'Asia/Tokyo', serviceWorkers: 'block',
     });
-    await context.addInitScript(() => localStorage.setItem('skipgc', 't'));
+    await context.addInitScript("try{localStorage.setItem('skipgc','t')}catch{}");
+    let startManifest;
+    const manifestGate = new Promise(resolve => { startManifest = resolve; });
     let resume;
     const gate = new Promise(resolve => { resume = resolve; });
     await context.route('**/*', async route => {
@@ -29,6 +31,7 @@ try {
         return route.fulfill({status: 200, contentType: 'text/javascript', body: ''});
       }
       if (!staged) return route.continue();
+      if (width === 320 && url.pathname === '/data-manifest.json') await manifestGate;
       if (/\/(ism_data\.csv|cpi-ismi\.json)$/.test(url.pathname)) await gate;
       const deps = '/node_modules/';
       const dep = url.pathname.endsWith('/chart.umd.min.js') ? 'chart.js/dist/chart.umd.js' :
@@ -68,11 +71,23 @@ try {
     if (staged) {
       // Neither full history should block viewing or changing the headline range.
       try {
+        if (width === 320) {
+          await page.locator('#mobileToggle').tap();
+          await page.locator('#inflation-series-select').selectOption('_c');
+          await page.locator('#inflation-series-select').selectOption('');
+          await page.locator('#mobileToggle').tap();
+          for (const name of ['1Y', '2Y']) await page.getByRole('button', {name, exact: true}).tap();
+          startManifest();
+          await page.waitForFunction(() => headlineOnly &&
+            Chart.getChart('timeSeriesChart')?.data.datasets[0].data.length === 24, null, {timeout});
+          await page.getByRole('button', {name:'5Y', exact:true}).tap();
+        }
         await page.waitForFunction(() => headlineOnly &&
           Chart.getChart('timeSeriesChart')?.data.datasets[0].data.length === 60, null, {timeout});
         assert.ok(await page.locator('#inflation-series-select').isDisabled());
         await page.getByRole('button', {name:'1Y', exact:true}).click();
       } finally {
+        startManifest();
         resume();
       }
     }
@@ -260,6 +275,32 @@ try {
         assert.ok((await page.locator('#statsCoverage').textContent()).includes(asOf));
       }
       assert.equal(await page.locator('#rangeNotice').isVisible(), actual.empty);
+    }
+    if (width === 320) {
+      await toggle.check();
+      await secondary.selectOption('');
+      const tapPrimary = async () => {
+        const position = await page.evaluate(() => {
+          const {legend} = Chart.getChart('timeSeriesChart');
+          const box = legend.legendHitBoxes[legend.legendItems.findIndex(item => item.datasetIndex === 0)];
+          return {x: box.left + 5, y: box.top + 5};
+        });
+        await canvas.tap({position});
+      };
+      await tapPrimary();
+      await page.waitForFunction(() => document.getElementById('chartTitle').textContent.startsWith('Headline PCE'));
+      assert.ok(await page.locator('#rangeNotice').isHidden());
+      const saved = page.waitForEvent('download');
+      await page.evaluate(() => downloadCurrentView());
+      const csv = await saved;
+      assert.doesNotMatch(csv.suggestedFilename(), /primary/);
+      assert.equal((await readFile(await csv.path(), 'utf8')).split('\n')[0], 'date,ismi_headline_ar12_k4');
+      const image = page.waitForEvent('download');
+      await page.evaluate(() => shareChart('download'));
+      assert.doesNotMatch((await image).suggestedFilename(), /primary/);
+      await tapPrimary();
+      await page.waitForFunction(() => document.getElementById('chartTitle').textContent.startsWith('Core CPI'));
+      await toggle.uncheck();
     }
     await page.locator('#k-select').selectOption('3');
     await page.locator('#ar-select').selectOption('1');
