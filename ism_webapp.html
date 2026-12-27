@@ -621,18 +621,6 @@
                 ctx.moveTo(marker, chartArea.top);
                 ctx.lineTo(marker, chartArea.bottom);
                 ctx.stroke();
-                const label = 'May 2018 basket change';
-                const exporting = !chart.options.responsive;
-                const height = exporting ? 28 : 19;
-                ctx.font = `${exporting ? 20 : 11}px sans-serif`;
-                const width = ctx.measureText(label).width + 12;
-                const left = Math.min(Math.max(chartArea.left, marker + 5), chartArea.right - width);
-                const top = chartArea.top + 5;
-                ctx.fillStyle = '#fff';
-                ctx.fillRect(left, top, width, height);
-                ctx.fillStyle = '#33495f';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(label, left + 6, top + height / 2);
                 ctx.restore();
             }
         };
@@ -911,16 +899,18 @@
             document.querySelector('label[for="show-pce"]').textContent = `Show YoY ${annualLabel}`;
             const showPCE = document.getElementById('show-pce').checked;
             const cpiSeries = [inflationSeries, compareSeries].filter(cpiGroup);
-            const basketChange = cpiSeries.length ? cpiSnapshot?.basket_change : null;
+            const change = cpiSeries.length ? cpiSnapshot?.basket_change : null;
+            const basketChange = change && timeseriesData[0]?.date <= change.date &&
+                change.date <= timeseriesData.at(-1)?.date ? change : null;
             const note = document.getElementById('basketChangeNote');
             note.hidden = !basketChange;
             if (!basketChange) note.textContent = '';
             else {
                 const changes = [...new Set(cpiSeries)].map(key => {
                     const [before, after] = basketChange[cpiGroup(key)];
-                    return `${seriesLabels[key]} went from ${before} to ${after} categories.`;
+                    return `${seriesLabels[key]} expanded from ${before} to ${after} categories.`;
                 });
-                note.textContent = 'CPI basket changed in May 2018. ' + changes.join(' ');
+                note.textContent = 'In May 2018, ' + changes.join(' ');
             }
             const canvas = document.getElementById('timeSeriesChart');
 
@@ -1157,6 +1147,13 @@
                     },
                     plugins: {
                         basketChangeMarker: basketChange ? {date: basketChange.date} : false,
+                        // Reserve space for the marker caption so it cannot cover the plotted readings.
+                        subtitle: {
+                            display: Boolean(basketChange),
+                            text: 'May 2018 basket change',
+                            weight: 900, color: '#33495f', padding: 4,
+                            font: { size: 11 }
+                        },
                         legend: {
                             display: showLegend,
                             position: 'top',
@@ -1172,7 +1169,8 @@
                             }
                         },
                         tooltip: {
-                            filter: item => Number.isFinite(item.parsed.y),
+                            filter: (item, index, items) => Number.isFinite(item.parsed.y) ||
+                                (index === 0 && !items.some(other => Number.isFinite(other.parsed.y))),
                             callbacks: {
                                 title: function(context) {
                                     if (!context.length) return '';
@@ -1180,17 +1178,16 @@
                                     return formatMonth(context[0].raw.x, 'short');
                                 },
                                 label: function(context) {
+                                    if (!Number.isFinite(context.parsed.y)) return 'No readings';
                                     let label = context.dataset.label || '';
                                     if (context.chart.width <= 600) label = shortLabel(label);
                                     if (label) label += ': ';
-                                    if (context.parsed.y !== null) {
-                                        if (context.dataset.yAxisID === 'y2') {
-                                            label += context.parsed.y.toFixed(2) + '%';
-                                        } else {
-                                            label += context.parsed.y.toFixed(3);
-                                        }
-                                    }
-                                    return label;
+                                    const value = context.parsed.y;
+                                    const percent = context.dataset.yAxisID === 'y2';
+                                    const rounded = value.toFixed(percent ? 2 : 3);
+                                    // Preserve the sign of small, nonzero readings that round to zero.
+                                    const reading = value !== 0 && Number(rounded) === 0 ? value.toPrecision(1) : rounded;
+                                    return label + reading + (percent ? '%' : '');
                                 }
                             }
                         }
@@ -1204,7 +1201,8 @@
                             },
                             ticks: {
                                 // A second vertical axis leaves less room for month labels.
-                                maxTicksLimit: ({chart}) => chart.width < 370 && showPCE ? 3 : chart.width <= 768 ? 5 : 9,
+                                maxTicksLimit: ({chart}) => showPCE && chart.width < 370
+                                    ? (chart.width < 270 ? 2 : 3) : chart.width <= 768 ? 5 : 9,
                                 maxRotation: 0, font: { size: 11 }
                             },
                             grid: { display: false },
@@ -1522,6 +1520,7 @@
                 font: { size: 19 }, boxWidth: 20, padding: 18
             };
             options.plugins.tooltip.enabled = false;
+            options.plugins.subtitle.font = { size: 20 };
             options.scales.x.ticks.maxTicksLimit = 9;
             for (const scale of Object.values(options.scales)) {
                 if (!scale) continue;
@@ -1557,11 +1556,13 @@
             const heading = document.getElementById('chartTitle').textContent.trim();
             const specification = heading.replace(/ · ISMI$/, '');
             const title = 'Inflation Shock Momentum Index (ISMI)' + (specification === 'Headline' ? '' : ` — ${specification}`);
-            const { through, fileRange } = getChartView();
+            const { through, fileRange, rows, columns } = getChartView();
 
             const w = sourceCanvas.width / scale;
             const h = sourceCanvas.height / scale;
-            const footerLines = ['rangeNotice', 'statsCoverage']
+            // A historical export should not cite a later reading from the current statistics cards.
+            const latest = cpiGroup(columns.inflationSeries) ? cpiSnapshot?.data_through : pceThrough;
+            const footerLines = (rows.at(-1)?.date >= latest ? ['rangeNotice', 'statsCoverage'] : ['rangeNotice'])
                 .map(id => document.getElementById(id))
                 .filter(el => !el.hidden)
                 .map(el => el.textContent);
