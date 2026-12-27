@@ -13,7 +13,7 @@ const browser = await chromium.launch({
   ...(process.env.PLAYWRIGHT_CHANNEL ? {channel: process.env.PLAYWRIGHT_CHANNEL} : {}),
 });
 try {
-  for (const width of [1280, 390]) {
+  for (const width of [1280, 390, 320]) {
     const mobile = width < 600;
     const context = await browser.newContext({
       viewport: {width, height: 850}, isMobile: mobile, hasTouch: mobile, acceptDownloads: true,
@@ -57,8 +57,10 @@ try {
     await page.addInitScript(() => {
       const fillText = CanvasRenderingContext2D.prototype.fillText;
       window.basketMarkerDraws = 0;
+      window.zeroDraws = {live: 0, png: 0};
       CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
         if (text === 'May 2018 basket change') window.basketMarkerDraws++;
+        if (text === 'All readings are zero') window.zeroDraws[this.canvas.isConnected ? 'live' : 'png']++;
         return fillText.call(this, text, ...args);
       };
     });
@@ -110,6 +112,20 @@ try {
       assert.ok((await page.locator('#basketChangeNote').textContent()).includes(counts));
       console.log(`${width}px ${label} ${validated.first.x} to ${validated.month}: ${validated.value.toFixed(6)} (${validated.count} plotted months; May 2018 marker rendered)`);
     }
+    // A PNG should use its own typography without changing the next live redraw.
+    const geometry = () => page.evaluate(() => {
+      const chart = Chart.getChart('timeSeriesChart');
+      chart.update('none');
+      return [chart.options.scales.x.ticks.font.size, chart.chartArea.width, chart.scales.x.ticks.map(t => t.label)];
+    });
+    const before = await geometry();
+    const image = page.waitForEvent('download');
+    await page.evaluate(() => shareChart('download'));
+    const png = await readFile(await (await image).path());
+    assert.equal(png.readUInt32BE(16), 2400);
+    assert.deepEqual(await geometry(), before, 'PNG changed live axes');
+    if (mobile) assert.ok(await page.locator('.chart-share-actions button:visible').evaluateAll(
+      buttons => buttons.every(b => b.scrollWidth <= b.clientWidth + 1)), 'CPI download labels must fit');
     await page.getByRole('button', {name:'Line', exact:true}).click();
     assert.ok(await page.evaluate(() => {
       const previous = window.basketMarkerDraws;
@@ -120,6 +136,14 @@ try {
     await page.locator('#advanced-toggle').click();
     await page.locator('#compare-series-toggle').check();
     await page.locator('#compare-series-select').selectOption('_cpig');
+    if (mobile) {
+      const labels = await page.evaluate(() => {
+        const chart = Chart.getChart('timeSeriesChart');
+        const label = chart.options.plugins.tooltip.callbacks.label;
+        return chart.data.datasets.map(dataset => label({chart, dataset, parsed: {y: -0.234}}));
+      });
+      assert.deepEqual(labels, ['CPI Services ISMI: -0.234', 'CPI Goods ISMI: -0.234']);
+    }
     assert.ok(await page.evaluate(() => Chart.getChart('timeSeriesChart').data.datasets
       .some(series => series.label.includes('CPI Goods') && series.data.some(point => point.x === '2010-01' && Number.isFinite(point.y)))));
     async function downloadView() {
@@ -207,6 +231,77 @@ try {
     await page.locator('#ar-select').selectOption('1');
     assert.equal(await page.locator('#ism-label').textContent(), 'Current ISMI');
     assert.ok(await page.locator('#statsCoverage').isHidden() && await page.locator('#rangeNotice').isHidden());
+    if (width === 320) {
+      await primary.selectOption('_cpi');
+      await display.selectOption('components');
+      await toggle.check();
+      await secondary.selectOption('_s');
+      await page.locator('#show-pce').check();
+      await preset('10Y');
+      await preset('Line');
+      assert.ok(await page.evaluate(() => {
+        const chart = Chart.getChart('timeSeriesChart');
+        const x = chart.scales.x;
+        chart.ctx.font = '11px ' + Chart.defaults.font.family;
+        const widths = x.ticks.map(t => chart.ctx.measureText(t.label).width);
+        return widths.length >= 2 && widths.slice(1).every((w, i) =>
+          x.getPixelForTick(i + 1) - x.getPixelForTick(i) > (w + widths[i]) / 2 + 3);
+      }), 'Dates need space between them with both axes visible');
+    }
+    await page.locator('#reset-btn').click();
+    await primary.selectOption('_h');
+    await preset('1Y');
+    // Use a real zero year even when the latest 12 housing readings have moved on.
+    const housing = await page.evaluate(() => {
+      const {diffCol} = getCurrentColumns();
+      const end = allData.findLastIndex((_, i) => i >= 11 &&
+        allData.slice(i - 11, i + 1).every(row => parseFloat(row[diffCol]) === 0));
+      if (end < 0) throw new Error('No zero year in the housing series');
+      window.zeroDraws = {live: 0, png: 0};
+      timeseriesStartIdx = end - 11;
+      timeseriesEndIdx = end;
+      updateTimeSeriesChart('none');
+      const chart = Chart.getChart('timeSeriesChart');
+      return {type: chart.config.type, values: chart.data.datasets[0].data.map(p => p.y)};
+    });
+    assert.deepEqual(housing, {type: 'bar', values: Array(12).fill(0)});
+    assert.equal(await canvas.getAttribute('aria-description'), 'All readings are zero');
+    assert.ok(await page.locator('#rangeNotice').isHidden());
+    const housingImage = page.waitForEvent('download');
+    await page.evaluate(() => shareChart('download'));
+    await housingImage;
+    assert.ok(await page.evaluate(() => zeroDraws.live > 0 && zeroDraws.png > 0));
+
+    // Exercise the same draw path for missing data, tiny values and legend toggles.
+    const checks = await page.evaluate(() => {
+      const chart = Chart.getChart('timeSeriesChart');
+      const series = chart.data.datasets[0];
+      const check = () => {
+        const before = zeroDraws.live;
+        chart.update('none');
+        return zeroDraws.live > before || chart.canvas.hasAttribute('aria-description');
+      };
+      const cueFor = values => {
+        series.data = values.map((y, i) => ({x: series.data[i].x, y}));
+        return check();
+      };
+      const results = {
+        missing: cueFor([NaN, NaN]), partial: cueFor([0, NaN]), blank: cueFor([0, null]),
+        rounded: cueFor([0, 0.00001]), mixed: cueFor([0, -1]), zero: cueFor([0, 0]),
+      };
+      chart.data.datasets.push({...series, label: 'Overlay', data: series.data.map(p => ({...p, y: 1}))});
+      results.overlay = check();
+      chart.setDatasetVisibility(1, false);
+      results.hiddenOverlay = check();
+      chart.setDatasetVisibility(0, false);
+      results.allHidden = check();
+      return results;
+    });
+    assert.deepEqual(checks, {
+      missing: false, partial: false, blank: false, rounded: false, mixed: false, zero: true,
+      overlay: false, hiddenOverlay: true, allHidden: false,
+    });
+    console.log(`${width}px housing zeros, PNG cue, missing readings and visibility passed`);
     assert.deepEqual(errors, []);
     console.log(`${width}px tooltip month, distinct comparisons, components-only CSV and dated coverage passed`);
     await context.close();

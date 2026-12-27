@@ -193,7 +193,10 @@
             .stat-box { padding: 0 9px; }
             .stat-value { font-size: 21px; }
             .stat-label { font-size: 11px; }
-            .chart-wrapper { height: 280px; }
+        }
+        @media (max-width: 480px) {
+            .controls-grid { grid-template-columns: 1fr; }
+            .date-range-control { flex-basis: 100%; }
         }
         .header-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: start; }
         .header-copy { min-width: 0; }
@@ -209,7 +212,11 @@
             .download-caption { display: none; }
             .chart-share-actions { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 6px; }
             .chart-share-actions .share-chart-btn-prominent { min-width: 0; padding: 8px 4px; font-size: 12px; white-space: nowrap; }
-            .chart-share-actions .download-btn { min-width: 0; padding: 6px 0; font-size: 12px; white-space: nowrap; }
+            .chart-share-actions .download-btn { min-width: 0; padding: 6px 0; font-size: 12px; white-space: normal; }
+        }
+        @media (max-width: 360px) {
+            .chart-share-actions { grid-template-columns: 1fr 1fr; gap: 0 8px; }
+            #share-chart-btn { grid-column: 1 / -1; }
         }
         .data-refresh-status { flex-basis: 100%; font-size: 12px; color: var(--muted); }
     </style>
@@ -307,7 +314,7 @@
                 <div id="advanced-content" class="advanced-content hidden">
                     <div class="advanced-note">
                         <p>
-                            <strong>Note:</strong> The baseline specification in the paper uses Headline PCE with AR(1) and k=3 (3 consecutive months).
+                            The paper uses headline PCE, AR(1) and a run of 3 consecutive months (k=3).
                         </p>
                     </div>
 
@@ -326,9 +333,9 @@
                         <div class="control-group">
                             <label for="k-select">Run Length (k)</label>
                             <select id="k-select">
-                                <option value="2">k=2 (2 consecutive months)</option>
-                                <option value="3" selected>k=3 (3 consecutive months)</option>
-                                <option value="4">k=4 (4 consecutive months)</option>
+                                <option value="2">2 months</option>
+                                <option value="3" selected>3 months</option>
+                                <option value="4">4 months</option>
                             </select>
                         </div>
                     </div>
@@ -568,6 +575,36 @@
         let timeseriesStartIdx = 0;
         let timeseriesEndIdx = 0;
         let timeSeriesChartInstance = null;
+        const zeroReadings = {
+            id: 'zeroReadings',
+            text: 'All readings are zero',
+            afterUpdate(chart) {
+                // Check actual visible values, never rounded labels or missing observations.
+                const visible = chart.data.datasets.filter((_, i) => chart.isDatasetVisible(i));
+                chart.$allZero = visible.length > 0 && visible.every(({data}) =>
+                    data.length > 0 && data.every(point => point?.y === 0));
+                if (chart.$allZero) chart.canvas.setAttribute('aria-description', zeroReadings.text);
+                else chart.canvas.removeAttribute('aria-description');
+            },
+            afterDatasetsDraw(chart) {
+                if (!chart.$allZero) return;
+                const {ctx, chartArea: {left, right, top, bottom}} = chart;
+                const x = (left + right) / 2;
+                // Keep the zero line visible in line mode.
+                const y = top + (bottom - top) * 0.35;
+                ctx.save();
+                ctx.font = `${chart.options.responsive ? 12 : 20}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 4;
+                ctx.strokeText(zeroReadings.text, x, y);
+                ctx.fillStyle = '#516578';
+                ctx.fillText(zeroReadings.text, x, y);
+                ctx.restore();
+            }
+        };
+
         const basketChangeMarker = {
             id: 'basketChangeMarker',
             afterDatasetsDraw(chart, args, options) {
@@ -1109,6 +1146,8 @@
             // Build config once; reuse via chart.update() on subsequent renders
             // so AR/k/series/slider changes tween smoothly instead of flashing.
             const desiredType = chartType === 'bar' ? 'bar' : 'line';
+            const shortLabel = label => label.replace(/^ISMI - (.+)$/, '$1 ISMI')
+                .replace(/ Momentum$/, '').replace(/^YoY (.+) Inflation$/, '$1 YoY');
             const chartOptions = {
                     responsive: true,
                     maintainAspectRatio: false,
@@ -1123,7 +1162,12 @@
                             position: 'top',
                             labels: {
                                 usePointStyle: false,
-                                boxWidth: 40,
+                                generateLabels(chart) {
+                                    const labels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+                                    if (chart.width <= 600) labels.forEach(item => { item.text = shortLabel(item.text); });
+                                    return labels;
+                                },
+                                boxWidth: 18,
                                 font: { size: 12 }
                             }
                         },
@@ -1137,6 +1181,7 @@
                                 },
                                 label: function(context) {
                                     let label = context.dataset.label || '';
+                                    if (context.chart.width <= 600) label = shortLabel(label);
                                     if (label) label += ': ';
                                     if (context.parsed.y !== null) {
                                         if (context.dataset.yAxisID === 'y2') {
@@ -1157,7 +1202,11 @@
                                 unit: 'month',
                                 displayFormats: { month: 'MMM yyyy' }
                             },
-                            ticks: { maxTicksLimit: window.innerWidth > 768 ? 9 : 5, maxRotation: 0, font: { size: 11 } },
+                            ticks: {
+                                // A second vertical axis leaves less room for month labels.
+                                maxTicksLimit: ({chart}) => chart.width < 370 && showPCE ? 3 : chart.width <= 768 ? 5 : 9,
+                                maxRotation: 0, font: { size: 11 }
+                            },
                             grid: { display: false },
                             border: { color: '#d0d0d0' }
                         },
@@ -1448,7 +1497,9 @@
         function renderExportChart(liveChart) {
             const copy = value => {
                 if (Array.isArray(value)) return value.map(copy);
-                if (value && Object.getPrototypeOf(value) === Object.prototype) {
+                // Chart.js builds the scales map with a null prototype. Sharing it
+                // would apply the PNG fonts to the live chart on its next redraw.
+                if (value && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
                     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, copy(item)]));
                 }
                 return value;
@@ -1471,6 +1522,7 @@
                 font: { size: 19 }, boxWidth: 20, padding: 18
             };
             options.plugins.tooltip.enabled = false;
+            options.scales.x.ticks.maxTicksLimit = 9;
             for (const scale of Object.values(options.scales)) {
                 if (!scale) continue;
                 scale.ticks = { ...scale.ticks, font: { size: 20 } };
@@ -1644,7 +1696,7 @@
                 document.getElementById('inflation-series-select').value = sourceSeries.get(series);
                 syncComparisonControls();
             }
-            if (typeof Chart !== 'undefined') Chart.register(basketChangeMarker);
+            if (typeof Chart !== 'undefined') Chart.register(basketChangeMarker, zeroReadings);
             loadData(true, window.ismiFirstCheck);
             delete window.ismiFirstCheck;
             startDataRefresh(() => loadData());
