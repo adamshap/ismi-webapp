@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {monthFromDate,latestCsvMonth,monthLabel,imageName,updateSharingImages,captureHtml} from './preview.mjs';
 
@@ -33,4 +35,38 @@ test('capture uses fresh CSV month and escaped title, not hard-coded metadata',(
   assert(output.includes('November 2026'));
   assert(output.includes('Supply &amp; Demand'));
   assert(!output.includes('data-goatcounter'));
+});
+
+test('only normal production visits load this dashboard’s counter',()=>{
+  const html=readFileSync(new URL('../../ism_webapp.html',import.meta.url),'utf8');
+  const source=html.match(/<script id="dashboard-analytics">([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(source);
+  assert.doesNotMatch(html,/<script\b[^>]*\bsrc=["'][^"']*(?:gc\.zgo\.at|goatcounter\.com)/i);
+  function visit(hostname,webdriver,optOut,blocked=false) {
+    const scripts=[];
+    runInNewContext(source,{
+      location:{hostname}, navigator:{webdriver},
+      localStorage:{getItem(key){
+        assert.equal(key,'skipgc');
+        if(blocked) throw new Error('Storage disabled');
+        return optOut?'t':null;
+      }},
+      document:{createElement:()=>({dataset:{}}),head:{append:s=>scripts.push(s)}}
+    });
+    return scripts;
+  }
+  assert.deepEqual(visit('localhost',false,false),[]);
+  for(const host of ['econheatmap.org','www.econheatmap.org','adamshap.github.io']){
+    assert.deepEqual(visit(host,true,false),[]);
+    assert.deepEqual(visit(host,true,false,true),[]);
+    assert.deepEqual(visit(host,false,true),[]);
+    for(const blocked of [false,true]){
+      const scripts=visit(host,false,false,blocked);
+      assert.equal(scripts.length,1);
+      assert.equal(scripts[0].src,'https://gc.zgo.at/count.js');
+      assert.equal(scripts[0].dataset.goatcounter,'https://ismi.goatcounter.com/count');
+    }
+  }
+  const preview=captureHtml(html,{title:'Dashboard',caption:'Headline'},'2026-11');
+  assert.doesNotMatch(preview,/gc\.zgo\.at|goatcounter\.com/);
 });

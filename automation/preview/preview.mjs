@@ -61,7 +61,8 @@ const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&l
 export function captureHtml(html, config, through) {
   // Render only a temporary chart-only page. Public application code is never
   // rewritten: these layout and animation changes exist in the render server.
-  let result = html.replace(/<script\b[^>]*data-goatcounter[^>]*>\s*<\/script>/gi, '');
+  let result = html.replace(/<script\b[^>]*data-goatcounter[^>]*>\s*<\/script>/gi, '')
+    .replace(/<script id="dashboard-analytics">[\s\S]*?<\/script>/g, '');
   result = result.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/chart\.js@[^/]+\/dist\/chart\.umd\.min\.js/g, '/__preview-assets/chart.js');
   result = result.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/chartjs-adapter-date-fns@[^/]+\/dist\/chartjs-adapter-date-fns\.bundle\.min\.js/g, '/__preview-assets/adapter.js');
   result = result.replace(/responsive: true,/g, 'responsive: true, animation: false,')

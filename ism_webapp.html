@@ -36,8 +36,23 @@
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-    <script data-goatcounter="https://ismi.goatcounter.com/count"
-            async src="//gc.zgo.at/count.js"></script>
+    <script id="dashboard-analytics">
+        (() => {
+            if (!["adamshap.github.io", "econheatmap.org", "www.econheatmap.org"].includes(location.hostname)) return;
+            // Check automation before storage, including fresh test profiles.
+            if (globalThis.navigator?.webdriver) return;
+            try {
+                if (localStorage.getItem("skipgc") === "t") return;
+            } catch (_) {
+                // Match the main dashboard when storage is unavailable.
+            }
+            const script = document.createElement("script");
+            script.async = true;
+            script.src = "https://gc.zgo.at/count.js";
+            script.dataset.goatcounter = "https://ismi.goatcounter.com/count";
+            document.head.append(script);
+        })();
+    </script>
     <link rel="stylesheet" href="https://adamshap.github.io/data-dashboard/assets/dashboard-shell.css">
     <style>
         :root { --blue: #174f7c; --ink: #243640; --muted: #60727d; --line: #e1e7ea; --wash: #f7f9fa; }
